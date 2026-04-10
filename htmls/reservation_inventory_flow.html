@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservation Inventory Flow</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.0/github-markdown-dark.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css">
+    
+    <style>
+        :root { --bg-body: #0d1117; --bg-sidebar: #161b22; --border: #30363d; }
+        body { margin: 0; display: flex; height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: var(--bg-body); color: #c9d1d9; }
+        .sidebar { width: 280px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-header { padding: 1.5rem 1rem; border-bottom: 1px solid var(--border); font-weight: bold; font-size: 1.1rem; color: #fff;}
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: 0.5rem 0;}
+        .nav-item { display: block; padding: 0.7rem 1rem; color: #8b949e; text-decoration: none; border-left: 3px solid transparent; font-size: 0.95rem; }
+        .nav-item:hover { color: #c9d1d9; background: rgba(177, 186, 196, 0.12); }
+        .nav-item.active { color: #fff; font-weight: bold; border-left-color: #2f81f7; background: rgba(47, 129, 247, 0.1); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #484f58; border-radius: 4px; }
+        
+        .main { flex: 1; overflow-y: auto; padding: 2rem 3rem; }
+        .markdown-body { max-width: 900px; margin: 0 auto; background: transparent; }
+        .mermaid { background: var(--bg-sidebar); padding: 1rem; border-radius: 6px; border: 1px solid var(--border); overflow-x: auto; text-align: center; margin-bottom: 16px; min-height: 100px; }
+        
+        @media (max-width: 768px) { body { flex-direction: column; overflow: auto; } .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); height: 260px; } .main { padding: 1.5rem; } }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">System Design Interview</div>
+        <div class="sidebar-nav">
+            <a href="00_index.html" class="nav-item" title="Index">Index</a>
+            <a href="01_url_shortener.html" class="nav-item" title="Url Shortener">Url Shortener</a>
+            <a href="02_chat_system.html" class="nav-item" title="Chat System">Chat System</a>
+            <a href="03_news_feed.html" class="nav-item" title="News Feed">News Feed</a>
+            <a href="04_rate_limiter.html" class="nav-item" title="Rate Limiter">Rate Limiter</a>
+            <a href="05_notification_system.html" class="nav-item" title="Notification System">Notification System</a>
+            <a href="06_web_crawler.html" class="nav-item" title="Web Crawler">Web Crawler</a>
+            <a href="07_file_sharing_system.html" class="nav-item" title="File Sharing System">File Sharing System</a>
+            <a href="08_api_gateway.html" class="nav-item" title="Api Gateway">Api Gateway</a>
+            <a href="09_booking_system.html" class="nav-item" title="Booking System">Booking System</a>
+            <a href="10_recommendation_system.html" class="nav-item" title="Recommendation System">Recommendation System</a>
+            <a href="1hr_system_design_interview_guide.html" class="nav-item" title="1Hr System Design Interview Guide">1Hr System Design Interview Guide</a>
+            <a href="cross_cutting_concerns.html" class="nav-item" title="Cross Cutting Concerns">Cross Cutting Concerns</a>
+            <a href="event_driven_architecture_mercadopago.html" class="nav-item" title="Event Driven Architecture Mercadopago">Event Driven Architecture Mercadopago</a>
+            <a href="kavak_diagrams.html" class="nav-item" title="Kavak Diagrams">Kavak Diagrams</a>
+            <a href="kavak_global_architecture.html" class="nav-item" title="Kavak Global Architecture">Kavak Global Architecture</a>
+            <a href="kavak_interview_prep_complete.html" class="nav-item" title="Kavak Interview Prep Complete">Kavak Interview Prep Complete</a>
+            <a href="kavak_scalability_improvements.html" class="nav-item" title="Kavak Scalability Improvements">Kavak Scalability Improvements</a>
+            <a href="kavak_use_cases.html" class="nav-item" title="Kavak Use Cases">Kavak Use Cases</a>
+            <a href="payment_processing_system_design.html" class="nav-item" title="Payment Processing System Design">Payment Processing System Design</a>
+            <a href="reservation_inventory_flow.html" class="nav-item active" title="Reservation Inventory Flow">Reservation Inventory Flow</a>
+            <a href="world_cup_final_seat_sale.html" class="nav-item" title="World Cup Final Seat Sale">World Cup Final Seat Sale</a>
+        </div>
+    </div>
+    
+    <div class="main" id="scroll-area">
+        <textarea id="source" style="display:none;"># Fluxo de Comunicação: Reservation ↔ Inventory
+
+## 🔄 Diagrama de Sequência Completo
+
+### Cenário: Usuário reserva um veículo
+
+```
+┌─────────┐   ┌────────────┐   ┌─────────────┐   ┌──────────────┐   ┌───────┐
+│ Cliente │   │API Gateway │   │ Reservation │   │  Inventory   │   │ Redis │
+│         │   │            │   │   Service   │   │   Service    │   │       │
+└────┬────┘   └─────┬──────┘   └──────┬──────┘   └──────┬───────┘   └───┬───┘
+     │              │                  │                 │               │
+     │ POST /reserve│                  │                 │               │
+     │ {vehicle_id: │                  │                 │               │
+     │  "abc-123"}  │                  │                 │               │
+     ├─────────────►│                  │                 │               │
+     │              │                  │                 │               │
+     │              │ 1. Valida auth   │                 │               │
+     │              │    (JWT)         │                 │               │
+     │              │                  │                 │               │
+     │              │ 2. Roteia request│                 │               │
+     │              ├─────────────────►│                 │               │
+     │              │                  │                 │               │
+     │              │                  │ 3. Adquire lock │               │
+     │              │                  │ SETNX lock:abc  │               │
+     │              │                  ├────────────────────────────────►│
+     │              │                  │                 │               │
+     │              │                  │ OK (lock adquirido)             │
+     │              │                  │◄────────────────────────────────┤
+     │              │                  │                 │               │
+     │              │                  │ 4. Verifica disponibilidade     │
+     │              │                  │ GET /vehicles/abc-123/status    │
+     │              │                  ├────────────────►│               │
+     │              │                  │                 │               │
+     │              │                  │ {status: "available",           │
+     │              │                  │  price: 75000}  │               │
+     │              │                  │◄────────────────┤               │
+     │              │                  │                 │               │
+     │              │                  │ 5. Cria reserva │               │
+     │              │                  │ INSERT INTO     │               │
+     │              │                  │ reservations    │               │
+     │              │                  │ (PENDING)       │               │
+     │              │                  │                 │               │
+     │              │                  │ 6. Atualiza status do veículo   │
+     │              │                  │ PATCH /vehicles/abc-123         │
+     │              │                  │ {status: "reserved",            │
+     │              │                  │  reserved_by: "user-456",       │
+     │              │                  │  reserved_until: "2026-02-09T17:00"}
+     │              │                  ├────────────────►│               │
+     │              │                  │                 │               │
+     │              │                  │                 │ UPDATE vehicles│
+     │              │                  │                 │ SET status=   │
+     │              │                  │                 │ 'reserved'    │
+     │              │                  │                 │               │
+     │              │                  │ 200 OK          │               │
+     │              │                  │◄────────────────┤               │
+     │              │                  │                 │               │
+     │              │                  │ 7. Confirma reserva             │
+     │              │                  │ UPDATE          │               │
+     │              │                  │ reservations    │               │
+     │              │                  │ SET status=     │               │
+     │              │                  │ 'CONFIRMED'     │               │
+     │              │                  │                 │               │
+     │              │                  │ 8. Libera lock  │               │
+     │              │                  │ DEL lock:abc    │               │
+     │              │                  ├────────────────────────────────►│
+     │              │                  │                 │               │
+     │              │ {reservation_id, │                 │               │
+     │              │  vehicle_id,     │                 │               │
+     │              │  expires_at}     │                 │               │
+     │              │◄─────────────────┤                 │               │
+     │              │                  │                 │               │
+     │ 200 OK       │                  │                 │               │
+     │ {success}    │                  │                 │               │
+     │◄─────────────┤                  │                 │               │
+```
+
+---
+
+## 💥 Cenário de Falha: O que acontece se algo der errado?
+
+### Caso 1: Inventory Service está fora do ar
+
+```
+Reservation Service                 Inventory Service
+       │                                   │
+       │ PATCH /vehicles/abc-123           │
+       ├──────────────────────────────────►│ ❌ TIMEOUT
+       │                                   │
+       │ ⚠️  Erro detectado                │
+       │                                   │
+       │ ROLLBACK:                         │
+       │ - Cancela reserva (DELETE)        │
+       │ - Libera lock no Redis            │
+       │                                   │
+       │ Retorna erro ao cliente           │
+       │ "Service temporarily unavailable" │
+```
+
+### Caso 2: Veículo já foi reservado (race condition)
+
+```
+User A                  User B                  Inventory
+  │                       │                        │
+  │ Reserve abc-123       │                        │
+  ├──────────────────────────────────────────────►│
+  │                       │                        │
+  │                       │ Reserve abc-123        │
+  │                       ├───────────────────────►│
+  │                       │                        │
+  │                       │ ❌ 409 Conflict        │
+  │                       │ "Already reserved"     │
+  │                       │◄───────────────────────┤
+  │                       │                        │
+  │ ✅ 200 OK             │                        │
+  │◄──────────────────────────────────────────────┤
+```
+
+---
+
+## 🔐 Implementação com Distributed Lock (Redis)
+
+### Por que precisamos de lock?
+
+**Problema sem lock:**
+```
+Tempo    Reservation A              Reservation B
+T0       Verifica: disponível       -
+T1       -                          Verifica: disponível
+T2       Reserva!                   -
+T3       -                          Reserva! ❌ DOUBLE BOOKING!
+```
+
+**Solução com lock:**
+```
+Tempo    Reservation A              Reservation B
+T0       Adquire lock ✅            -
+T1       Verifica: disponível       Tenta lock ❌ (bloqueado)
+T2       Reserva!                   Aguarda...
+T3       Libera lock                -
+T4       -                          Adquire lock ✅
+T5       -                          Verifica: reservado
+T6       -                          Retorna erro ✅
+```
+
+### Código de Exemplo
+
+```javascript
+// Reservation Service
+class ReservationService {
+  async createReservation(vehicleId, userId) {
+    const lockKey = `lock:vehicle:${vehicleId}`;
+    const lockValue = uuid(); // Identificador único
+    const lockTTL = 10; // 10 segundos
+    
+    try {
+      // 1. Adquire lock (SETNX = SET if Not eXists)
+      const lockAcquired = await redis.set(
+        lockKey, 
+        lockValue, 
+        'NX',  // Only set if not exists
+        'EX',  // Set expiry
+        lockTTL
+      );
+      
+      if (!lockAcquired) {
+        throw new Error('Vehicle is being reserved by another user');
+      }
+      
+      // 2. Verifica disponibilidade no Inventory
+      const vehicle = await inventoryClient.getVehicle(vehicleId);
+      
+      if (vehicle.status !== 'available') {
+        throw new Error('Vehicle is not available');
+      }
+      
+      // 3. Cria reserva (status: PENDING)
+      const reservation = await db.reservations.create({
+        id: uuid(),
+        vehicle_id: vehicleId,
+        user_id: userId,
+        status: 'PENDING',
+        price: vehicle.price,
+        expires_at: new Date(Date.now() + 15 * 60 * 1000) // 15 min
+      });
+      
+      // 4. Atualiza status no Inventory
+      await inventoryClient.updateVehicleStatus(vehicleId, {
+        status: 'reserved',
+        reserved_by: userId,
+        reserved_until: reservation.expires_at,
+        reservation_id: reservation.id
+      });
+      
+      // 5. Confirma reserva
+      await db.reservations.update(reservation.id, {
+        status: 'CONFIRMED'
+      });
+      
+      return reservation;
+      
+    } catch (error) {
+      // ROLLBACK em caso de erro
+      if (reservation?.id) {
+        await db.reservations.delete(reservation.id);
+      }
+      throw error;
+      
+    } finally {
+      // 6. SEMPRE libera o lock (mesmo em caso de erro)
+      // Verifica se o lock ainda é nosso antes de deletar
+      const currentLock = await redis.get(lockKey);
+      if (currentLock === lockValue) {
+        await redis.del(lockKey);
+      }
+    }
+  }
+}
+```
+
+```javascript
+// Inventory Service
+class InventoryService {
+  async updateVehicleStatus(vehicleId, updateData) {
+    // Usa transação do banco para garantir consistência
+    return await db.transaction(async (trx) => {
+      // Lock pessimista no banco (FOR UPDATE)
+      const vehicle = await trx('vehicles')
+        .where({ id: vehicleId })
+        .forUpdate()  // Bloqueia a linha até commit
+        .first();
+      
+      if (!vehicle) {
+        throw new Error('Vehicle not found');
+      }
+      
+      // Valida transição de status
+      if (vehicle.status === 'reserved' && updateData.status === 'reserved') {
+        throw new Error('Vehicle already reserved');
+      }
+      
+      // Atualiza
+      await trx('vehicles')
+        .where({ id: vehicleId })
+        .update({
+          status: updateData.status,
+          reserved_by: updateData.reserved_by,
+          reserved_until: updateData.reserved_until,
+          updated_at: new Date()
+        });
+      
+      // Publica evento para outros serviços
+      await eventBus.publish('vehicle.status.changed', {
+        vehicle_id: vehicleId,
+        old_status: vehicle.status,
+        new_status: updateData.status,
+        timestamp: Date.now()
+      });
+      
+      return { success: true };
+    });
+  }
+}
+```
+
+---
+
+## 🎯 Pontos Importantes para a Entrevista
+
+### 1. **Dois níveis de proteção**
+- **Redis Lock**: Previne race conditions entre instâncias do Reservation Service
+- **Database Lock (FOR UPDATE)**: Previne race conditions no Inventory Service
+
+### 2. **Idempotência**
+```javascript
+// Se a mesma requisição chegar 2x, não cria reserva duplicada
+const existingReservation = await db.reservations.findOne({
+  vehicle_id: vehicleId,
+  user_id: userId,
+  status: ['PENDING', 'CONFIRMED']
+});
+
+if (existingReservation) {
+  return existingReservation; // Retorna a existente
+}
+```
+
+### 3. **Timeout e Expiração**
+- Lock no Redis expira em 10s (evita deadlock se serviço cair)
+- Reserva expira em 15 minutos (libera veículo automaticamente)
+
+### 4. **Observabilidade**
+```javascript
+// Log estruturado para rastreamento
+logger.info('reservation.created', {
+  reservation_id: reservation.id,
+  vehicle_id: vehicleId,
+  user_id: userId,
+  duration_ms: Date.now() - startTime,
+  trace_id: request.traceId
+});
+```
+
+---
+
+## 📊 Resposta para a Entrevista
+
+> "Sim, exatamente! O Inventory Service expõe uma API REST que o Reservation Service chama.
+> 
+> **Fluxo:**
+> 1. Reservation adquire um distributed lock no Redis (evita race conditions)
+> 2. Chama `GET /vehicles/{id}` para verificar disponibilidade
+> 3. Se disponível, cria reserva com status PENDING
+> 4. Chama `PATCH /vehicles/{id}` para marcar como 'reserved'
+> 5. Se sucesso, confirma reserva; se falha, faz rollback
+> 6. Libera o lock
+> 
+> **Proteções:**
+> - Redis lock para coordenação entre instâncias
+> - Database lock (FOR UPDATE) para consistência
+> - Timeout de 10s no lock (evita deadlock)
+> - Reserva expira em 15 min (libera automaticamente)
+> 
+> **Trade-off:** Comunicação síncrona é mais simples, mas cria acoplamento. Para operações críticas como reserva, prefiro garantir consistência imediata."
+
+---
+
+## 🔄 Alternativa: Event-Driven (Assíncrono)
+
+Se a entrevistadora perguntar sobre alternativas:
+
+```
+Reservation Service                 Event Bus                 Inventory Service
+       │                               │                            │
+       │ 1. Cria reserva (PENDING)     │                            │
+       │                               │                            │
+       │ 2. Publica evento             │                            │
+       │ "ReservationRequested"        │                            │
+       ├──────────────────────────────►│                            │
+       │                               │                            │
+       │ 3. Retorna ao cliente         │                            │
+       │ {status: "pending"}           │                            │
+       │                               │                            │
+       │                               │ 4. Consome evento          │
+       │                               ├───────────────────────────►│
+       │                               │                            │
+       │                               │ 5. Atualiza status         │
+       │                               │                            │
+       │                               │ 6. Publica resultado       │
+       │                               │ "VehicleReserved"          │
+       │                               │◄───────────────────────────┤
+       │                               │                            │
+       │ 7. Consome resultado          │                            │
+       │◄──────────────────────────────┤                            │
+       │                               │                            │
+       │ 8. Notifica cliente           │                            │
+       │ (WebSocket/Push)              │                            │
+```
+
+**Quando usar:**
+- ✅ Alta escala (milhões de reservas/dia)
+- ✅ Desacoplamento é prioridade
+- ✅ Eventual consistency é aceitável
+
+**Trade-off:**
+- ❌ Mais complexo
+- ❌ Usuário não tem confirmação imediata
+- ❌ Precisa de WebSocket para notificar cliente
+</textarea>
+        <div class="markdown-body" id="content"></div>
+    </div>
+
+    <!-- Scripts unificados e sincronos -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.8.0/dist/mermaid.min.js"></script>
+    
+    <script>
+        // Init Mermaid
+        mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+
+        // Configurar o parser do Markdown
+        const renderer = new marked.Renderer();
+        
+        const originalBlockquote = renderer.blockquote.bind(renderer);
+        renderer.blockquote = function(quote) {
+            if (quote.match(/\[!(IMPORTANT|NOTE|WARNING|TIP)\]/)) {
+                let type = quote.match(/\[!(IMPORTANT|NOTE|WARNING|TIP)\]/)[1];
+                let text = quote.replace(/<p>|<\/p>/g, '').replace(/\[!(IMPORTANT|NOTE|WARNING|TIP)\]/g, '').trim();
+                let color = type === 'IMPORTANT' ? '#8957e5' : type === 'WARNING' ? '#d29922' : type === 'TIP' ? '#238636' : '#2f81f7';
+                return `<blockquote style="border-left-color: ${color}; color: #8b949e;">
+                            <strong style="color: ${color}; display: block; margin-bottom: 0.5rem; text-transform: capitalize;">${type.toLowerCase()}</strong>
+                            ${text}
+                        </blockquote>`;
+            }
+            return originalBlockquote(quote);
+        };
+
+        renderer.code = function(code, language) {
+            if (language && language.toLowerCase() === 'mermaid') {
+                return '<div class="mermaid">' + code + '</div>';
+            }
+            return '<pre><code class="hljs language-' + (language || '') + '">' + 
+                   (hljs.getLanguage(language) ? hljs.highlight(code, { language: language }).value : hljs.highlightAuto(code).value) + 
+                   '</code></pre>';
+        };
+
+        marked.use({ renderer });
+        
+        // Puxamos todo conteúdo escapado blindado pela spec do HTML textarea
+        let markdownContent = document.getElementById('source').value;
+        markdownContent = markdownContent.replace(/<\\\/textarea>/g, "</textarea>");
+
+        // Joga no container final
+        document.getElementById('content').innerHTML = marked.parse(markdownContent);
+
+        // Dispara o plugin de gráficos em tudo que foi gerado
+        setTimeout(() => {
+            const nodes = document.querySelectorAll('.mermaid');
+            if(nodes.length > 0) {
+                mermaid.run({ nodes: nodes }).catch(console.error);
+            }
+        }, 50);
+    </script>
+</body>
+</html>

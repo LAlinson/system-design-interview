@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kavak Interview Prep Complete</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.0/github-markdown-dark.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css">
+    
+    <style>
+        :root { --bg-body: #0d1117; --bg-sidebar: #161b22; --border: #30363d; }
+        body { margin: 0; display: flex; height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: var(--bg-body); color: #c9d1d9; }
+        .sidebar { width: 280px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-header { padding: 1.5rem 1rem; border-bottom: 1px solid var(--border); font-weight: bold; font-size: 1.1rem; color: #fff;}
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: 0.5rem 0;}
+        .nav-item { display: block; padding: 0.7rem 1rem; color: #8b949e; text-decoration: none; border-left: 3px solid transparent; font-size: 0.95rem; }
+        .nav-item:hover { color: #c9d1d9; background: rgba(177, 186, 196, 0.12); }
+        .nav-item.active { color: #fff; font-weight: bold; border-left-color: #2f81f7; background: rgba(47, 129, 247, 0.1); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #484f58; border-radius: 4px; }
+        
+        .main { flex: 1; overflow-y: auto; padding: 2rem 3rem; }
+        .markdown-body { max-width: 900px; margin: 0 auto; background: transparent; }
+        .mermaid { background: var(--bg-sidebar); padding: 1rem; border-radius: 6px; border: 1px solid var(--border); overflow-x: auto; text-align: center; margin-bottom: 16px; min-height: 100px; }
+        
+        @media (max-width: 768px) { body { flex-direction: column; overflow: auto; } .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); height: 260px; } .main { padding: 1.5rem; } }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">System Design Interview</div>
+        <div class="sidebar-nav">
+            <a href="00_index.html" class="nav-item" title="Index">Index</a>
+            <a href="01_url_shortener.html" class="nav-item" title="Url Shortener">Url Shortener</a>
+            <a href="02_chat_system.html" class="nav-item" title="Chat System">Chat System</a>
+            <a href="03_news_feed.html" class="nav-item" title="News Feed">News Feed</a>
+            <a href="04_rate_limiter.html" class="nav-item" title="Rate Limiter">Rate Limiter</a>
+            <a href="05_notification_system.html" class="nav-item" title="Notification System">Notification System</a>
+            <a href="06_web_crawler.html" class="nav-item" title="Web Crawler">Web Crawler</a>
+            <a href="07_file_sharing_system.html" class="nav-item" title="File Sharing System">File Sharing System</a>
+            <a href="08_api_gateway.html" class="nav-item" title="Api Gateway">Api Gateway</a>
+            <a href="09_booking_system.html" class="nav-item" title="Booking System">Booking System</a>
+            <a href="10_recommendation_system.html" class="nav-item" title="Recommendation System">Recommendation System</a>
+            <a href="1hr_system_design_interview_guide.html" class="nav-item" title="1Hr System Design Interview Guide">1Hr System Design Interview Guide</a>
+            <a href="cross_cutting_concerns.html" class="nav-item" title="Cross Cutting Concerns">Cross Cutting Concerns</a>
+            <a href="event_driven_architecture_mercadopago.html" class="nav-item" title="Event Driven Architecture Mercadopago">Event Driven Architecture Mercadopago</a>
+            <a href="kavak_diagrams.html" class="nav-item" title="Kavak Diagrams">Kavak Diagrams</a>
+            <a href="kavak_global_architecture.html" class="nav-item" title="Kavak Global Architecture">Kavak Global Architecture</a>
+            <a href="kavak_interview_prep_complete.html" class="nav-item active" title="Kavak Interview Prep Complete">Kavak Interview Prep Complete</a>
+            <a href="kavak_scalability_improvements.html" class="nav-item" title="Kavak Scalability Improvements">Kavak Scalability Improvements</a>
+            <a href="kavak_use_cases.html" class="nav-item" title="Kavak Use Cases">Kavak Use Cases</a>
+            <a href="payment_processing_system_design.html" class="nav-item" title="Payment Processing System Design">Payment Processing System Design</a>
+            <a href="reservation_inventory_flow.html" class="nav-item" title="Reservation Inventory Flow">Reservation Inventory Flow</a>
+            <a href="world_cup_final_seat_sale.html" class="nav-item" title="World Cup Final Seat Sale">World Cup Final Seat Sale</a>
+        </div>
+    </div>
+    
+    <div class="main" id="scroll-area">
+        <textarea id="source" style="display:none;"># Guia Completo: System Design Interview - Kavak
+
+## 📋 Sobre a Kavak
+
+### Contexto do Negócio
+- **Maior plataforma de e-commerce de carros usados da América Latina**
+- Opera no México, Brasil, Argentina, Chile, Colômbia e Peru
+- Modelo de negócio: compra, recondicionamento e venda de carros usados
+- Garantia de qualidade, financiamento e serviços pós-venda
+
+### Desafios Técnicos Típicos
+- **Alta escala**: milhares de transações diárias em múltiplos países
+- **Inventário dinâmico**: gestão de estoque em tempo real
+- **Múltiplos stakeholders**: compradores, vendedores, inspetores, mecânicos
+- **Integrações complexas**: financiamento, seguros, logística
+- **Confiabilidade crítica**: transações de alto valor
+
+---
+
+## 🎯 Estrutura da Entrevista
+
+### Framework RADIO (Recomendado)
+1. **Requirements** - Requisitos funcionais e não-funcionais
+2. **Architecture** - Diagrama de alto nível
+3. **Data Model** - Esquema de dados
+4. **Interface** - APIs e contratos
+5. **Optimizations** - Escalabilidade e performance
+
+### Tempo Típico (45-60 min)
+- 5-10 min: Clarificação de requisitos
+- 15-20 min: Design de alto nível
+- 10-15 min: Deep dive em componentes críticos
+- 5-10 min: Trade-offs e otimizações
+- 5 min: Perguntas e discussão
+
+---
+
+## 💡 Possíveis Temas de System Design
+
+### 1. Sistema de Inventário de Veículos
+**Complexidade**: Alta
+
+**Requisitos Funcionais**:
+- Adicionar/remover veículos do inventário
+- Busca e filtros avançados (marca, modelo, ano, preço, localização)
+- Reserva temporária de veículos
+- Sincronização multi-região
+
+**Requisitos Não-Funcionais**:
+- Disponibilidade: 99.9%
+- Latência: < 200ms para buscas
+- Consistência eventual aceitável
+- Suporte a 10k+ veículos por país
+
+**Componentes Chave**:
+```
+┌─────────────┐
+│   CDN/Edge  │
+└──────┬──────┘
+       │
+┌──────▼──────────┐
+│  Load Balancer  │
+└──────┬──────────┘
+       │
+┌──────▼──────────┐      ┌──────────────┐
+│  API Gateway    │◄─────┤  Auth Service│
+└──────┬──────────┘      └──────────────┘
+       │
+       ├─────────────────┬──────────────┬─────────────┐
+       │                 │              │             │
+┌──────▼──────┐   ┌─────▼─────┐  ┌────▼─────┐ ┌────▼─────┐
+│Search Service│   │Inventory  │  │Reservation│ │Analytics │
+│(Elasticsearch)│   │  Service  │  │  Service  │ │ Service  │
+└──────┬──────┘   └─────┬─────┘  └────┬─────┘ └────┬─────┘
+       │                 │              │             │
+       └─────────────────┴──────────────┴─────────────┘
+                         │
+                  ┌──────▼──────┐
+                  │  PostgreSQL │
+                  │  (Primary)  │
+                  └──────┬──────┘
+                         │
+                  ┌──────▼──────┐
+                  │Read Replicas│
+                  └─────────────┘
+```
+
+**Explicação Detalhada dos Componentes**:
+
+#### 1. **CDN/Edge** (Content Delivery Network)
+- **O que faz**: Distribui conteúdo estático (imagens de carros, CSS, JS) geograficamente
+- **Por que usar**: Reduz latência servindo assets do servidor mais próximo do usuário
+- **Exemplo**: CloudFront (AWS), CloudFlare, Akamai
+- **Benefício**: Imagens de carros carregam em <100ms vs 2-3s sem CDN
+
+#### 2. **Load Balancer**
+- **O que faz**: Distribui requisições entre múltiplas instâncias dos serviços
+- **Algoritmos**: Round-robin, Least connections, IP hash
+- **Health checks**: Remove servidores com problemas da rotação
+- **Exemplo**: AWS ALB, NGINX, HAProxy
+- **Benefício**: Se um servidor cai, outros continuam atendendo
+
+#### 3. **API Gateway**
+- **O que faz**: Ponto de entrada único para todas as requisições
+- **Responsabilidades**:
+  - Roteamento de requisições para serviços corretos
+  - Rate limiting (ex: 100 req/min por usuário)
+  - Request/response transformation
+  - SSL termination
+  - **Centraliza cross-cutting concerns** (autenticação, logging, CORS)
+- **Exemplo**: Kong, AWS API Gateway, Apigee
+
+#### 4. **Auth Service** (Serviço de Autenticação)
+- **O que faz**: Valida tokens JWT, gerencia sessões
+- **Fluxo**: API Gateway valida token antes de rotear
+- **Estratégia**: JWT stateless + blacklist Redis para logout
+- **Benefício**: Segurança centralizada, fácil de auditar
+
+#### 5. **Search Service** (Elasticsearch)
+- **O que faz**: Busca full-text e filtros complexos
+- **Por que não PostgreSQL**: 
+  - Elasticsearch é otimizado para buscas textuais
+  - Suporta fuzzy search ("Toyot" encontra "Toyota")
+  - Faceted search (filtros com contadores)
+  - Geo-queries eficientes
+- **Dados**: Cópia denormalizada dos veículos para busca rápida
+- **Sincronização**: CDC (Change Data Capture) do PostgreSQL
+
+#### 6. **Inventory Service**
+- **O que faz**: CRUD de veículos, gestão de status
+- **Operações**:
+  - Adicionar veículo ao inventário
+  - Atualizar status (disponível → reservado → vendido)
+  - Remover veículos vendidos
+- **Banco**: PostgreSQL (transações ACID necessárias)
+- **Cache**: Redis para veículos mais visualizados
+
+#### 7. **Reservation Service**
+- **O que faz**: Reserva temporária de veículos
+- **Desafio**: Evitar double-booking (2 pessoas reservando o mesmo carro)
+- **Solução**: 
+  - Distributed lock (Redis)
+  - Transações com isolation level SERIALIZABLE
+  - Reservas expiram em 15 minutos
+- **Comunicação com Inventory**: Saga Pattern (REST síncrono com rollback)
+
+#### 8. **Analytics Service**
+- **O que faz**: Coleta métricas de uso
+- **Dados**:
+  - Buscas mais comuns
+  - Veículos mais visualizados
+  - Taxa de conversão por região
+- **Banco**: Time-series DB (InfluxDB, TimescaleDB)
+
+#### 9. **PostgreSQL (Primary)**
+- **Por que uma base apenas?** 
+  - **Simplicidade**: Mais fácil de gerenciar inicialmente
+  - **Transações**: ACID garantido dentro de uma base
+  - **Custo**: Menos infraestrutura
+  
+- **Quando usar múltiplas bases?**
+  - **Escala**: Quando uma base não aguenta (>10k writes/sec)
+  - **Isolamento**: Separar domínios críticos (pagamentos vs inventário)
+  - **Compliance**: Dados sensíveis em base separada
+  - **Multi-tenancy**: Uma base por país/região
+
+#### 10. **Read Replicas**
+- **O que são**: Cópias read-only do banco primário
+- **Sincronização**: Assíncrona (eventual consistency)
+- **Uso**: 
+  - Relatórios pesados
+  - Analytics
+  - Buscas que toleram dados levemente desatualizados
+- **Benefício**: Desafoga o banco primário (80% das queries são leituras)
+
+**Trade-offs Importantes**:
+- **Consistência vs Disponibilidade**: Usar eventual consistency para leituras
+- **SQL vs NoSQL**: PostgreSQL para transações, Elasticsearch para buscas
+- **Cache Strategy**: Redis para hot inventory, TTL de 5 minutos
+- **Uma base vs Múltiplas**: Começar simples, particionar quando necessário
+
+---
+
+### 2. Sistema de Agendamento de Inspeções
+**Complexidade**: Média-Alta
+
+**Requisitos Funcionais**:
+- Agendar inspeção de veículo
+- Atribuir inspetores disponíveis
+- Notificações em tempo real
+- Reagendamento e cancelamento
+- Gestão de rotas para inspetores
+
+**Requisitos Não-Funcionais**:
+- Evitar double-booking
+- Otimização de rotas
+- Notificações em < 5 segundos
+- Suporte a 1000+ agendamentos/dia por região
+
+**Componentes Chave**:
+- **Scheduling Service**: Lógica de agendamento
+- **Availability Service**: Gestão de slots dos inspetores
+- **Notification Service**: SMS, Push, Email
+- **Route Optimization**: Algoritmo de otimização de rotas
+- **Calendar Service**: Integração com calendários
+
+**Desafios**:
+- Race conditions em reservas simultâneas
+- Otimização de rotas em tempo real
+- Cancelamentos de última hora
+
+---
+
+### 3. Sistema de Precificação Dinâmica
+**Complexidade**: Alta
+
+**Requisitos Funcionais**:
+- Calcular preço baseado em múltiplos fatores
+- Ajustar preços dinamicamente
+- Histórico de preços
+- Alertas de mudança de preço
+
+**Fatores de Precificação**:
+- Condição do veículo (inspeção)
+- Demanda de mercado
+- Tempo no inventário
+- Preços de competidores
+- Sazonalidade
+- Localização
+
+**Componentes Chave**:
+- **Pricing Engine**: ML model para precificação
+- **Market Data Service**: Dados de mercado
+- **Competitor Scraper**: Preços da concorrência
+- **Demand Predictor**: Previsão de demanda
+- **Price History DB**: Time-series database
+
+---
+
+### 4. Sistema de Pagamentos e Financiamento
+**Complexidade**: Muito Alta
+
+**Requisitos Funcionais**:
+- Processar pagamentos (PIX, cartão, boleto)
+- Simulação de financiamento
+- Aprovação de crédito
+- Gestão de parcelas
+- Conciliação bancária
+
+**Requisitos Não-Funcionais**:
+- Segurança PCI-DSS
+- Transações ACID
+- Auditoria completa
+- Disponibilidade 99.99%
+
+**Componentes Chave**:
+- **Payment Gateway**: Integração com processadores
+- **Credit Scoring Service**: Análise de crédito
+- **Loan Management**: Gestão de empréstimos
+- **Reconciliation Service**: Conciliação
+- **Fraud Detection**: Detecção de fraude
+
+---
+
+## 🔧 Conceitos Técnicos Essenciais
+
+### Escalabilidade
+- **Horizontal Scaling**: Adicionar mais servidores
+- **Database Sharding**: Por região geográfica
+- **Caching**: Redis para dados frequentes
+- **CDN**: Imagens e assets estáticos
+- **Async Processing**: Filas para operações pesadas
+
+### Resiliência
+- **Circuit Breaker**: Falhas em cascata
+- **Retry with Exponential Backoff**: Tentativas inteligentes
+- **Rate Limiting**: Proteção contra abuso
+- **Health Checks**: Monitoramento contínuo
+- **Graceful Degradation**: Funcionalidade reduzida
+
+### Consistência de Dados
+- **Event Sourcing**: Histórico completo de mudanças
+- **CQRS**: Separação de leitura/escrita
+- **Saga Pattern**: Transações distribuídas
+- **Two-Phase Commit**: Consistência forte quando necessário
+
+### Observabilidade
+- **Logging**: Structured logs (JSON)
+- **Metrics**: Prometheus + Grafana
+- **Tracing**: Jaeger/OpenTelemetry
+- **Alerting**: PagerDuty/Opsgenie
+
+---
+
+## 🏗️ Padrões de Comunicação entre Serviços
+
+### 1. **REST Síncrono**
+```
+Reservation → GET /vehicles/abc → Inventory
+Reservation → PATCH /vehicles/abc → Inventory
+```
+- ✅ Simples de implementar
+- ❌ Acoplamento forte
+
+### 2. **Event-Driven Assíncrono**
+```
+Service → Kafka/RabbitMQ → Service
+```
+- ✅ Desacoplamento
+- ❌ Eventual consistency
+
+### 3. **Saga Pattern** (Recomendado para operações críticas)
+```
+1. Cria reserva (PENDING)
+2. Atualiza inventário (RESERVED)
+3. Processa pagamento
+4. Se falha → Rollback automático
+```
+- ✅ Garantia de consistência
+- ✅ Rollback automático
+- ❌ Mais complexo
+
+---
+
+## 📊 Perguntas Comuns e Como Responder
+
+### "Como você lidaria com picos de tráfego?"
+✅ **Boa Resposta**:
+- Auto-scaling baseado em métricas (CPU, requests/sec)
+- Cache agressivo para dados estáticos
+- Rate limiting por usuário/IP
+- Queue-based processing para operações não-críticas
+- CDN para assets
+- Database read replicas
+
+### "Como garantir consistência em um sistema distribuído?"
+✅ **Boa Resposta**:
+- Identificar onde consistência forte é necessária (pagamentos)
+- Usar eventual consistency onde aceitável (inventário)
+- Event sourcing para auditoria
+- Idempotency em todas as operações
+- Distributed transactions com Saga pattern
+
+### "Como você monitora a saúde do sistema?"
+✅ **Boa Resposta**:
+- **Golden Signals**: Latency, Traffic, Errors, Saturation
+- Dashboards em tempo real
+- Alertas baseados em SLOs
+- Distributed tracing para debug
+- Synthetic monitoring
+
+### "Load Balancer vs API Gateway - qual a diferença?"
+✅ **Boa Resposta**:
+- **Load Balancer**: Camada de rede, distribui tráfego entre instâncias do API Gateway
+- **API Gateway**: Camada de aplicação, roteia para serviços corretos, centraliza cross-cutting concerns
+- Em produção, uso ambos para alta disponibilidade
+
+### "Como gerenciar sessões de usuários?"
+✅ **Boa Resposta**:
+- JWT stateless para performance
+- Blacklist no Redis para logout/revogação
+- Operações críticas verificam blacklist
+- Trade-off: 99% stateless (rápido), 1% verifica Redis (seguro)
+
+---
+
+## 🎓 Checklist de Preparação
+
+### Antes da Entrevista
+- [ ] Revisar arquitetura de sistemas de e-commerce
+- [ ] Estudar padrões de microservices
+- [ ] Praticar desenhar diagramas rapidamente
+- [ ] Revisar trade-offs de bancos de dados
+- [ ] Estudar estratégias de cache
+- [ ] Entender conceitos de distributed systems
+- [ ] Revisar cross-cutting concerns
+
+### Durante a Entrevista
+- [ ] Fazer perguntas clarificadoras (5-10 min)
+- [ ] Estimar escala (usuários, requests, dados)
+- [ ] Começar com high-level design
+- [ ] Identificar gargalos
+- [ ] Discutir trade-offs explicitamente
+- [ ] Pensar em casos extremos
+- [ ] Mencionar monitoramento e observabilidade
+
+### Perguntas para Fazer ao Entrevistador
+1. "Qual é a escala esperada? (usuários, transações/dia)"
+2. "Quais são os requisitos de latência?"
+3. "Precisamos de consistência forte ou eventual é aceitável?"
+4. "Há restrições de tecnologia ou preferências?"
+5. "Quais são os casos de uso mais críticos?"
+6. "Como priorizamos entre disponibilidade e consistência?"
+
+---
+
+## 🚀 Dicas Específicas para Kavak
+
+### Entenda o Domínio
+- Marketplace de dois lados (compradores e vendedores)
+- Transações de alto valor (confiança é crítica)
+- Operação física (inspeções, entregas)
+- Multi-país (i18n, múltiplas moedas)
+
+### Destaque Experiências Relevantes
+- Sistemas de alta escala
+- E-commerce ou marketplaces
+- Integrações com terceiros
+- Processamento de pagamentos
+- Sistemas de inventário
+
+### Vocabulário Técnico
+- **Throughput**: vazão, capacidade
+- **Latency**: latência
+- **Bottleneck**: gargalo
+- **Trade-off**: compromisso
+- **Sharding**: particionamento
+- **Replication**: replicação
+- **Eventual consistency**: consistência eventual
+- **Cross-cutting concerns**: funcionalidades que atravessam múltiplos serviços
+
+---
+
+## 📚 Recursos Adicionais
+
+### Livros
+- "Designing Data-Intensive Applications" - Martin Kleppmann
+- "System Design Interview" - Alex Xu (Volumes 1 e 2)
+
+### Prática
+- [Excalidraw](https://excalidraw.com/) - Para desenhar diagramas
+- [LeetCode System Design](https://leetcode.com/discuss/interview-question/system-design/)
+- [System Design Primer](https://github.com/donnemartin/system-design-primer)
+
+### Tópicos para Revisar
+- CAP Theorem
+- Database indexing
+- Load balancing algorithms
+- Consistent hashing
+- Message queues (RabbitMQ, Kafka)
+- Microservices patterns
+
+---
+
+## ✨ Exemplo de Resposta Completa
+
+### Problema: "Design um sistema de busca de veículos para Kavak"
+
+**1. Requisitos (5 min)**
+- Funcional: busca por marca, modelo, ano, preço, localização, filtros múltiplos
+- Não-funcional: <200ms latência, 10k buscas/min, 99.9% disponibilidade
+- Escala: 50k veículos, 1M usuários ativos/mês
+
+**2. High-Level Design (10 min)**
+```
+User → CDN → Load Balancer → API Gateway → Search Service → Elasticsearch
+                                    ↓
+                            Inventory Service → PostgreSQL
+                                    ↓
+                              Cache (Redis)
+```
+
+**3. Componentes Detalhados (15 min)**
+- **Elasticsearch**: Full-text search, faceted search, geo-queries
+- **PostgreSQL**: Source of truth para inventário
+- **Redis**: Cache de buscas populares (TTL 5 min)
+- **CDC (Change Data Capture)**: Sync PostgreSQL → Elasticsearch
+
+**4. Data Model**
+```json
+{
+  "vehicle_id": "uuid",
+  "make": "Toyota",
+  "model": "Corolla",
+  "year": 2020,
+  "price": 75000,
+  "location": {"lat": -23.5, "lon": -46.6},
+  "features": ["automatic", "leather"],
+  "status": "available",
+  "indexed_at": "2026-02-09T10:00:00Z"
+}
+```
+
+**5. Otimizações (10 min)**
+- Autocomplete com n-grams
+- Faceted navigation para filtros
+- Geo-spatial indexing
+- Query result caching
+- Pagination eficiente (search_after)
+
+**6. Trade-offs**
+- Elasticsearch vs Algolia: Mais controle vs facilidade
+- Sync vs Async indexing: Consistência vs performance
+- Normalized vs Denormalized: Joins vs storage
+
+---
+
+## 🎯 Boa Sorte!
+
+Lembre-se:
+- **Comunique seu raciocínio** em voz alta
+- **Não tenha medo de perguntar**
+- **Discuta trade-offs** explicitamente
+- **Pense em escala** desde o início
+- **Seja honesto** sobre o que não sabe
+
+A entrevista é uma **conversa colaborativa**, não um teste de conhecimento decorado. Mostre como você pensa, não apenas o que você sabe!
+</textarea>
+        <div class="markdown-body" id="content"></div>
+    </div>
+
+    <!-- Scripts unificados e sincronos -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.8.0/dist/mermaid.min.js"></script>
+    
+    <script>
+        // Init Mermaid
+        mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+
+        // Configurar o parser do Markdown
+        const renderer = new marked.Renderer();
+        
+        const originalBlockquote = renderer.blockquote.bind(renderer);
+        renderer.blockquote = function(quote) {
+            if (quote.match(/\[!(IMPORTANT|NOTE|WARNING|TIP)\]/)) {
+                let type = quote.match(/\[!(IMPORTANT|NOTE|WARNING|TIP)\]/)[1];
+                let text = quote.replace(/<p>|<\/p>/g, '').replace(/\[!(IMPORTANT|NOTE|WARNING|TIP)\]/g, '').trim();
+                let color = type === 'IMPORTANT' ? '#8957e5' : type === 'WARNING' ? '#d29922' : type === 'TIP' ? '#238636' : '#2f81f7';
+                return `<blockquote style="border-left-color: ${color}; color: #8b949e;">
+                            <strong style="color: ${color}; display: block; margin-bottom: 0.5rem; text-transform: capitalize;">${type.toLowerCase()}</strong>
+                            ${text}
+                        </blockquote>`;
+            }
+            return originalBlockquote(quote);
+        };
+
+        renderer.code = function(code, language) {
+            if (language && language.toLowerCase() === 'mermaid') {
+                return '<div class="mermaid">' + code + '</div>';
+            }
+            return '<pre><code class="hljs language-' + (language || '') + '">' + 
+                   (hljs.getLanguage(language) ? hljs.highlight(code, { language: language }).value : hljs.highlightAuto(code).value) + 
+                   '</code></pre>';
+        };
+
+        marked.use({ renderer });
+        
+        // Puxamos todo conteúdo escapado blindado pela spec do HTML textarea
+        let markdownContent = document.getElementById('source').value;
+        markdownContent = markdownContent.replace(/<\\\/textarea>/g, "</textarea>");
+
+        // Joga no container final
+        document.getElementById('content').innerHTML = marked.parse(markdownContent);
+
+        // Dispara o plugin de gráficos em tudo que foi gerado
+        setTimeout(() => {
+            const nodes = document.querySelectorAll('.mermaid');
+            if(nodes.length > 0) {
+                mermaid.run({ nodes: nodes }).catch(console.error);
+            }
+        }, 50);
+    </script>
+</body>
+</html>

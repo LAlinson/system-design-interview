@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Crawler</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.0/github-markdown-dark.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css">
+    
+    <style>
+        :root { --bg-body: #0d1117; --bg-sidebar: #161b22; --border: #30363d; }
+        body { margin: 0; display: flex; height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: var(--bg-body); color: #c9d1d9; }
+        .sidebar { width: 280px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-header { padding: 1.5rem 1rem; border-bottom: 1px solid var(--border); font-weight: bold; font-size: 1.1rem; color: #fff;}
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: 0.5rem 0;}
+        .nav-item { display: block; padding: 0.7rem 1rem; color: #8b949e; text-decoration: none; border-left: 3px solid transparent; font-size: 0.95rem; }
+        .nav-item:hover { color: #c9d1d9; background: rgba(177, 186, 196, 0.12); }
+        .nav-item.active { color: #fff; font-weight: bold; border-left-color: #2f81f7; background: rgba(47, 129, 247, 0.1); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #484f58; border-radius: 4px; }
+        
+        .main { flex: 1; overflow-y: auto; padding: 2rem 3rem; }
+        .markdown-body { max-width: 900px; margin: 0 auto; background: transparent; }
+        .mermaid { background: var(--bg-sidebar); padding: 1rem; border-radius: 6px; border: 1px solid var(--border); overflow-x: auto; text-align: center; margin-bottom: 16px; min-height: 100px; }
+        
+        @media (max-width: 768px) { body { flex-direction: column; overflow: auto; } .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); height: 260px; } .main { padding: 1.5rem; } }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">System Design Interview</div>
+        <div class="sidebar-nav">
+            <a href="00_index.html" class="nav-item" title="Index">Index</a>
+            <a href="01_url_shortener.html" class="nav-item" title="Url Shortener">Url Shortener</a>
+            <a href="02_chat_system.html" class="nav-item" title="Chat System">Chat System</a>
+            <a href="03_news_feed.html" class="nav-item" title="News Feed">News Feed</a>
+            <a href="04_rate_limiter.html" class="nav-item" title="Rate Limiter">Rate Limiter</a>
+            <a href="05_notification_system.html" class="nav-item" title="Notification System">Notification System</a>
+            <a href="06_web_crawler.html" class="nav-item active" title="Web Crawler">Web Crawler</a>
+            <a href="07_file_sharing_system.html" class="nav-item" title="File Sharing System">File Sharing System</a>
+            <a href="08_api_gateway.html" class="nav-item" title="Api Gateway">Api Gateway</a>
+            <a href="09_booking_system.html" class="nav-item" title="Booking System">Booking System</a>
+            <a href="10_recommendation_system.html" class="nav-item" title="Recommendation System">Recommendation System</a>
+            <a href="1hr_system_design_interview_guide.html" class="nav-item" title="1Hr System Design Interview Guide">1Hr System Design Interview Guide</a>
+            <a href="cross_cutting_concerns.html" class="nav-item" title="Cross Cutting Concerns">Cross Cutting Concerns</a>
+            <a href="event_driven_architecture_mercadopago.html" class="nav-item" title="Event Driven Architecture Mercadopago">Event Driven Architecture Mercadopago</a>
+            <a href="kavak_diagrams.html" class="nav-item" title="Kavak Diagrams">Kavak Diagrams</a>
+            <a href="kavak_global_architecture.html" class="nav-item" title="Kavak Global Architecture">Kavak Global Architecture</a>
+            <a href="kavak_interview_prep_complete.html" class="nav-item" title="Kavak Interview Prep Complete">Kavak Interview Prep Complete</a>
+            <a href="kavak_scalability_improvements.html" class="nav-item" title="Kavak Scalability Improvements">Kavak Scalability Improvements</a>
+            <a href="kavak_use_cases.html" class="nav-item" title="Kavak Use Cases">Kavak Use Cases</a>
+            <a href="payment_processing_system_design.html" class="nav-item" title="Payment Processing System Design">Payment Processing System Design</a>
+            <a href="reservation_inventory_flow.html" class="nav-item" title="Reservation Inventory Flow">Reservation Inventory Flow</a>
+            <a href="world_cup_final_seat_sale.html" class="nav-item" title="World Cup Final Seat Sale">World Cup Final Seat Sale</a>
+        </div>
+    </div>
+    
+    <div class="main" id="scroll-area">
+        <textarea id="source" style="display:none;"># System Design: Web Crawler (Google/Bing)
+
+## 1. Introdução
+
+Um **Web Crawler** (ou spider/bot) é um sistema que navega automaticamente pela web, baixando e indexando páginas para motores de busca.
+
+**Exemplos:** Googlebot, Bingbot, Scrapy
+
+---
+
+## 2. Requisitos
+
+### Funcionais
+1. Baixar páginas web dadas URLs seeds
+2. Extrair links de páginas HTML
+3. Seguir links e crawlear recursivamente
+4. Armazenar conteúdo para indexação
+5. Respeitar robots.txt
+6. Detectar e evitar duplicatas
+
+### Não-Funcionais
+1. **Escalabilidade**: Bilhões de páginas
+2. **Politeness**: Não sobrecarregar servidores
+3. **Robustez**: Lidar com falhas
+4. **Extensibilidade**: Suportar novos tipos de conteúdo
+
+---
+
+## 3. Arquitetura
+
+```mermaid
+flowchart TB
+    Seeds[Seed URLs] --> Frontier
+    
+    subgraph CrawlerSystem["Crawler System"]
+        Frontier[URL Frontier<br/>Priority Queue]
+        Fetcher[Fetcher Pool]
+        Parser[HTML Parser]
+        Dedup[Deduplicator<br/>Bloom Filter]
+        Storage[(Content Store<br/>Distributed FS)]
+    end
+    
+    subgraph Politeness["Politeness"]
+        RobotsCache[(robots.txt Cache)]
+        RateLimiter[Per-Domain<br/>Rate Limiter]
+    end
+    
+    Frontier --> Fetcher
+    Fetcher --> RobotsCache
+    Fetcher --> RateLimiter
+    Fetcher --> Parser
+    
+    Parser --> Dedup
+    Dedup -->|New URLs| Frontier
+    Dedup -->|New Content| Storage
+```
+
+---
+
+## 4. Componentes Principais
+
+### URL Frontier (Fila de URLs)
+
+**Desafio:** Gerenciar bilhões de URLs a serem crawleadas
+
+**Solução:** Priority Queue com múltiplas filas
+
+```python
+class URLFrontier:
+    def __init__(self):
+        self.queues = {
+            'high': PriorityQueue(),    # Sites importantes
+            'medium': PriorityQueue(),
+            'low': PriorityQueue()
+        }
+        self.seen_urls = BloomFilter(capacity=10**9)
+    
+    def add_url(self, url, priority='medium'):
+        if url not in self.seen_urls:
+            self.queues[priority].put(url)
+            self.seen_urls.add(url)
+    
+    def get_next_url(self):
+        # Priorizar high > medium > low
+        for priority in ['high', 'medium', 'low']:
+            if not self.queues[priority].empty():
+                return self.queues[priority].get()
+        return None
+```
+
+### Fetcher (Baixador de Páginas)
+
+```python
+import requests
+from urllib.robotparser import RobotFileParser
+
+class Fetcher:
+    def __init__(self):
+        self.robots_cache = {}
+        self.rate_limiters = {}  # Por domínio
+    
+    def fetch(self, url):
+        domain = extract_domain(url)
+        
+        # 1. Verificar robots.txt
+        if not self.can_fetch(url, domain):
+            return None
+        
+        # 2. Rate limiting por domínio
+        self.rate_limiters[domain].wait_if_needed()
+        
+        # 3. Fazer requisição
+        try:
+            response = requests.get(
+                url,
+                headers={'User-Agent': 'MyBot/1.0'},
+                timeout=10
+            )
+            return response.text
+        except Exception as e:
+            log_error(url, e)
+            return None
+    
+    def can_fetch(self, url, domain):
+        if domain not in self.robots_cache:
+            robots_url = f"https://{domain}/robots.txt"
+            rp = RobotFileParser()
+            rp.set_url(robots_url)
+            rp.read()
+            self.robots_cache[domain] = rp
+        
+        return self.robots_cache[domain].can_fetch('MyBot', url)
+```
+
+### HTML Parser
+
+```python
+from bs4 import BeautifulSoup
+from urllib.parse import urljoin
+
+class HTMLParser:
+    def parse(self, html, base_url):
+        soup = BeautifulSoup(html, 'html.parser')
+        
+        # Extrair links
+        links = []
+        for a_tag in soup.find_all('a', href=True):
+            absolute_url = urljoin(base_url, a_tag['href'])
+            links.append(absolute_url)
+        
+        # Extrair conteúdo
+        content = {
+            'title': soup.title.string if soup.title else '',
+            'text': soup.get_text(),
+            'meta': self.extract_meta(soup),
+            'links': links
+        }
+        
+        return content
+    
+    def extract_meta(self, soup):
+        meta = {}
+        for tag in soup.find_all('meta'):
+            if tag.get('name'):
+                meta[tag['name']] = tag.get('content', '')
+        return meta
+```
+
+---
+
+## 5. Deduplicação
+
+### Bloom Filter
+
+```python
+from pybloom_live import BloomFilter
+
+class URLDeduplicator:
+    def __init__(self):
+        # Bloom filter para 1 bilhão de URLs
+        self.bloom = BloomFilter(capacity=10**9, error_rate=0.001)
+        self.exact_urls = set()  # Para URLs recentes
+    
+    def is_duplicate(self, url):
+        # Normalizar URL
+        normalized = self.normalize_url(url)
+        
+        # Verificar bloom filter (rápido, pode ter falsos positivos)
+        if normalized not in self.bloom:
+            self.bloom.add(normalized)
+            return False
+        
+        # Verificar set exato (para URLs recentes)
+        if normalized in self.exact_urls:
+            return True
+        
+        self.exact_urls.add(normalized)
+        return False
+    
+    def normalize_url(self, url):
+        # Remover fragmentos, ordenar query params, etc.
+        from urllib.parse import urlparse, parse_qs, urlencode
+        
+        parsed = urlparse(url)
+        query = parse_qs(parsed.query)
+        normalized_query = urlencode(sorted(query.items()))
+        
+        return f"{parsed.scheme}://{parsed.netloc}{parsed.path}?{normalized_query}"
+```
+
+### Content Fingerprinting (Simhash)
+
+```python
+import hashlib
+
+def simhash(text, hash_bits=64):
+    """Detectar conteúdo duplicado/similar"""
+    tokens = text.split()
+    v = [0] * hash_bits
+    
+    for token in tokens:
+        h = int(hashlib.md5(token.encode()).hexdigest(), 16)
+        for i in range(hash_bits):
+            if h & (1 << i):
+                v[i] += 1
+            else:
+                v[i] -= 1
+    
+    fingerprint = 0
+    for i in range(hash_bits):
+        if v[i] > 0:
+            fingerprint |= (1 << i)
+    
+    return fingerprint
+
+def hamming_distance(hash1, hash2):
+    """Calcular similaridade entre dois hashes"""
+    x = hash1 ^ hash2
+    return bin(x).count('1')
+
+# Uso
+hash1 = simhash("This is a test document")
+hash2 = simhash("This is a test document with minor changes")
+distance = hamming_distance(hash1, hash2)
+# Se distance < threshold (ex: 3), considerar duplicata
+```
+
+---
+
+## 6. Politeness Policies
+
+### 1. Rate Limiting por Domínio
+
+```python
+import time
+from collections import defaultdict
+
+class DomainRateLimiter:
+    def __init__(self, requests_per_second=1):
+        self.rps = requests_per_second
+        self.last_request = defaultdict(float)
+    
+    def wait_if_needed(self, domain):
+        now = time.time()
+        time_since_last = now - self.last_request[domain]
+        min_interval = 1.0 / self.rps
+        
+        if time_since_last < min_interval:
+            sleep_time = min_interval - time_since_last
+            time.sleep(sleep_time)
+        
+        self.last_request[domain] = time.time()
+```
+
+### 2. Respeitar robots.txt
+
+```
+# Exemplo de robots.txt
+User-agent: *
+Disallow: /admin/
+Disallow: /private/
+Crawl-delay: 10
+
+User-agent: Googlebot
+Disallow: /temp/
+```
+
+### 3. Identificação do Bot
+
+```python
+headers = {
+    'User-Agent': 'MyBot/1.0 (+https://example.com/bot)',
+    'From': 'bot@example.com'
+}
+```
+
+---
+
+## 7. DNS Resolution Optimization
+
+**Problema:** Resolver DNS para cada URL é lento
+
+**Solução:** DNS Cache
+
+```python
+import socket
+from functools import lru_cache
+
+class DNSResolver:
+    def __init__(self):
+        self.cache = {}
+    
+    @lru_cache(maxsize=10000)
+    def resolve(self, domain):
+        try:
+            ip = socket.gethostbyname(domain)
+            return ip
+        except socket.gaierror:
+            return None
+```
+
+---
+
+## 8. Distributed Crawling
+
+### Arquitetura Distribuída
+
+```mermaid
+flowchart TB
+    Coordinator[Coordinator<br/>URL Distribution]
+    
+    subgraph Workers["Crawler Workers"]
+        W1[Worker 1]
+        W2[Worker 2]
+        W3[Worker N]
+    end
+    
+    subgraph Storage["Distributed Storage"]
+        HDFS[(HDFS<br/>Raw Pages)]
+        DB[(Cassandra<br/>Metadata)]
+    end
+    
+    Coordinator --> W1 & W2 & W3
+    W1 & W2 & W3 --> HDFS
+    W1 & W2 & W3 --> DB
+```
+
+### Particionamento de URLs
+
+```python
+def get_worker_for_url(url, num_workers):
+    domain = extract_domain(url)
+    # Consistente: mesmo domínio sempre no mesmo worker
+    return hash(domain) % num_workers
+```
+
+---
+
+## 9. Escalabilidade
+
+### Estimativas
+
+```
+1 bilhão de páginas
+Tamanho médio: 100 KB
+Total: 100 PB
+
+Crawl rate: 1000 páginas/segundo
+Tempo para crawlear 1B páginas: ~12 dias
+```
+
+### Otimizações
+
+1. **Parallel Fetching**: Múltiplas threads/processos
+2. **Batch Processing**: Processar URLs em lotes
+3. **Compression**: Comprimir conteúdo armazenado
+4. **Incremental Crawling**: Recrawlear apenas páginas modificadas
+
+---
+
+## 10. Perguntas de Entrevista
+
+**1. Como você prioriza quais páginas crawlear primeiro?**
+- PageRank/importância do site
+- Frequência de atualização
+- Profundidade do link
+
+**2. Como você detecta loops infinitos?**
+- Limite de profundidade
+- Bloom filter de URLs visitadas
+- Detectar padrões de URL (ex: calendários infinitos)
+
+**3. Como você lida com sites dinâmicos (JavaScript)?**
+- Headless browser (Puppeteer, Selenium)
+- Renderizar JavaScript antes de parsear
+
+**4. Como você escala para bilhões de páginas?**
+- Distributed crawling
+- Sharding por domínio
+- Armazenamento distribuído (HDFS)
+
+---
+
+## Conclusão
+
+Web Crawler é essencial para:
+- ✅ Motores de busca (Google, Bing)
+- ✅ Price monitoring
+- ✅ SEO tools
+- ✅ Data mining
+
+**Empresas que perguntam:** Google, Microsoft, Amazon, Elastic
+</textarea>
+        <div class="markdown-body" id="content"></div>
+    </div>
+
+    <!-- Scripts unificados e sincronos -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.8.0/dist/mermaid.min.js"></script>
+    
+    <script>
+        // Init Mermaid
+        mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+
+        // Configurar o parser do Markdown
+        const renderer = new marked.Renderer();
+        
+        const originalBlockquote = renderer.blockquote.bind(renderer);
+        renderer.blockquote = function(quote) {
+            if (quote.match(/\[!(IMPORTANT|NOTE|WARNING|TIP)\]/)) {
+                let type = quote.match(/\[!(IMPORTANT|NOTE|WARNING|TIP)\]/)[1];
+                let text = quote.replace(/<p>|<\/p>/g, '').replace(/\[!(IMPORTANT|NOTE|WARNING|TIP)\]/g, '').trim();
+                let color = type === 'IMPORTANT' ? '#8957e5' : type === 'WARNING' ? '#d29922' : type === 'TIP' ? '#238636' : '#2f81f7';
+                return `<blockquote style="border-left-color: ${color}; color: #8b949e;">
+                            <strong style="color: ${color}; display: block; margin-bottom: 0.5rem; text-transform: capitalize;">${type.toLowerCase()}</strong>
+                            ${text}
+                        </blockquote>`;
+            }
+            return originalBlockquote(quote);
+        };
+
+        renderer.code = function(code, language) {
+            if (language && language.toLowerCase() === 'mermaid') {
+                return '<div class="mermaid">' + code + '</div>';
+            }
+            return '<pre><code class="hljs language-' + (language || '') + '">' + 
+                   (hljs.getLanguage(language) ? hljs.highlight(code, { language: language }).value : hljs.highlightAuto(code).value) + 
+                   '</code></pre>';
+        };
+
+        marked.use({ renderer });
+        
+        // Puxamos todo conteúdo escapado blindado pela spec do HTML textarea
+        let markdownContent = document.getElementById('source').value;
+        markdownContent = markdownContent.replace(/<\\\/textarea>/g, "</textarea>");
+
+        // Joga no container final
+        document.getElementById('content').innerHTML = marked.parse(markdownContent);
+
+        // Dispara o plugin de gráficos em tudo que foi gerado
+        setTimeout(() => {
+            const nodes = document.querySelectorAll('.mermaid');
+            if(nodes.length > 0) {
+                mermaid.run({ nodes: nodes }).catch(console.error);
+            }
+        }, 50);
+    </script>
+</body>
+</html>

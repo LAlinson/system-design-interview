@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cross Cutting Concerns</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.0/github-markdown-dark.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css">
+    
+    <style>
+        :root { --bg-body: #0d1117; --bg-sidebar: #161b22; --border: #30363d; }
+        body { margin: 0; display: flex; height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: var(--bg-body); color: #c9d1d9; }
+        .sidebar { width: 280px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-header { padding: 1.5rem 1rem; border-bottom: 1px solid var(--border); font-weight: bold; font-size: 1.1rem; color: #fff;}
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: 0.5rem 0;}
+        .nav-item { display: block; padding: 0.7rem 1rem; color: #8b949e; text-decoration: none; border-left: 3px solid transparent; font-size: 0.95rem; }
+        .nav-item:hover { color: #c9d1d9; background: rgba(177, 186, 196, 0.12); }
+        .nav-item.active { color: #fff; font-weight: bold; border-left-color: #2f81f7; background: rgba(47, 129, 247, 0.1); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #484f58; border-radius: 4px; }
+        
+        .main { flex: 1; overflow-y: auto; padding: 2rem 3rem; }
+        .markdown-body { max-width: 900px; margin: 0 auto; background: transparent; }
+        .mermaid { background: var(--bg-sidebar); padding: 1rem; border-radius: 6px; border: 1px solid var(--border); overflow-x: auto; text-align: center; margin-bottom: 16px; min-height: 100px; }
+        
+        @media (max-width: 768px) { body { flex-direction: column; overflow: auto; } .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); height: 260px; } .main { padding: 1.5rem; } }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">System Design Interview</div>
+        <div class="sidebar-nav">
+            <a href="00_index.html" class="nav-item" title="Index">Index</a>
+            <a href="01_url_shortener.html" class="nav-item" title="Url Shortener">Url Shortener</a>
+            <a href="02_chat_system.html" class="nav-item" title="Chat System">Chat System</a>
+            <a href="03_news_feed.html" class="nav-item" title="News Feed">News Feed</a>
+            <a href="04_rate_limiter.html" class="nav-item" title="Rate Limiter">Rate Limiter</a>
+            <a href="05_notification_system.html" class="nav-item" title="Notification System">Notification System</a>
+            <a href="06_web_crawler.html" class="nav-item" title="Web Crawler">Web Crawler</a>
+            <a href="07_file_sharing_system.html" class="nav-item" title="File Sharing System">File Sharing System</a>
+            <a href="08_api_gateway.html" class="nav-item" title="Api Gateway">Api Gateway</a>
+            <a href="09_booking_system.html" class="nav-item" title="Booking System">Booking System</a>
+            <a href="10_recommendation_system.html" class="nav-item" title="Recommendation System">Recommendation System</a>
+            <a href="1hr_system_design_interview_guide.html" class="nav-item" title="1Hr System Design Interview Guide">1Hr System Design Interview Guide</a>
+            <a href="cross_cutting_concerns.html" class="nav-item active" title="Cross Cutting Concerns">Cross Cutting Concerns</a>
+            <a href="event_driven_architecture_mercadopago.html" class="nav-item" title="Event Driven Architecture Mercadopago">Event Driven Architecture Mercadopago</a>
+            <a href="kavak_diagrams.html" class="nav-item" title="Kavak Diagrams">Kavak Diagrams</a>
+            <a href="kavak_global_architecture.html" class="nav-item" title="Kavak Global Architecture">Kavak Global Architecture</a>
+            <a href="kavak_interview_prep_complete.html" class="nav-item" title="Kavak Interview Prep Complete">Kavak Interview Prep Complete</a>
+            <a href="kavak_scalability_improvements.html" class="nav-item" title="Kavak Scalability Improvements">Kavak Scalability Improvements</a>
+            <a href="kavak_use_cases.html" class="nav-item" title="Kavak Use Cases">Kavak Use Cases</a>
+            <a href="payment_processing_system_design.html" class="nav-item" title="Payment Processing System Design">Payment Processing System Design</a>
+            <a href="reservation_inventory_flow.html" class="nav-item" title="Reservation Inventory Flow">Reservation Inventory Flow</a>
+            <a href="world_cup_final_seat_sale.html" class="nav-item" title="World Cup Final Seat Sale">World Cup Final Seat Sale</a>
+        </div>
+    </div>
+    
+    <div class="main" id="scroll-area">
+        <textarea id="source" style="display:none;"># Cross-Cutting Concerns: O que são?
+
+## 🎯 Definição Simples
+
+**Cross-cutting concerns** são funcionalidades que "atravessam" (cross-cut) múltiplos módulos/serviços da sua aplicação.
+
+São preocupações que **não pertencem a um único lugar**, mas são necessárias em **vários lugares**.
+
+---
+
+## 📚 Analogia do Mundo Real
+
+Imagine um prédio comercial:
+
+### ❌ Sem Centralização (Problema)
+```
+Cada escritório tem:
+- Seu próprio sistema de segurança
+- Seu próprio sistema de incêndio
+- Seu próprio sistema de ar-condicionado
+- Suas próprias regras de acesso
+```
+
+**Problemas**:
+- 💸 Caro (duplicação)
+- 🔧 Difícil de manter (atualizar 50 escritórios)
+- 🐛 Inconsistente (cada um faz diferente)
+
+### ✅ Com Centralização (Solução)
+```
+Prédio tem sistemas centralizados:
+- Segurança na portaria (todos passam por lá)
+- Sistema de incêndio central
+- Ar-condicionado central
+- Controle de acesso único
+```
+
+**Benefícios**:
+- ✅ Econômico (um sistema para todos)
+- ✅ Fácil de manter (atualiza em um lugar)
+- ✅ Consistente (mesmas regras para todos)
+
+---
+
+## 💻 No Software
+
+### Exemplos de Cross-Cutting Concerns
+
+#### 1. **Autenticação/Autorização**
+```javascript
+// ❌ SEM centralização (ruim)
+class VehicleService {
+  getVehicles(request) {
+    // Valida token aqui
+    if (!isValidToken(request.token)) throw new Error('Unauthorized');
+    
+    // Lógica de negócio
+    return db.vehicles.findAll();
+  }
+}
+
+class ReservationService {
+  createReservation(request) {
+    // Valida token aqui TAMBÉM (duplicado!)
+    if (!isValidToken(request.token)) throw new Error('Unauthorized');
+    
+    // Lógica de negócio
+    return db.reservations.create();
+  }
+}
+
+// Problema: Código de autenticação repetido em TODOS os serviços!
+```
+
+```javascript
+// ✅ COM centralização (bom)
+// API Gateway faz autenticação ANTES de rotear
+class APIGateway {
+  async handleRequest(request) {
+    // 1. Valida token UMA VEZ (centralizado)
+    const user = await authService.validateToken(request.token);
+    
+    // 2. Adiciona user ao contexto
+    request.user = user;
+    
+    // 3. Roteia para serviço correto
+    if (request.path.startsWith('/vehicles')) {
+      return vehicleService.handle(request);
+    }
+    if (request.path.startsWith('/reservations')) {
+      return reservationService.handle(request);
+    }
+  }
+}
+
+// Serviços não precisam validar token!
+class VehicleService {
+  getVehicles(request) {
+    // request.user já está validado!
+    return db.vehicles.findAll();
+  }
+}
+```
+
+#### 2. **Logging**
+```javascript
+// ❌ SEM centralização
+class VehicleService {
+  getVehicles(request) {
+    console.log(`[${new Date()}] GET /vehicles by ${request.user.id}`);
+    // ... lógica
+  }
+}
+
+class ReservationService {
+  createReservation(request) {
+    console.log(`[${new Date()}] POST /reservations by ${request.user.id}`);
+    // ... lógica
+  }
+}
+
+// Problema: Formato inconsistente, difícil de mudar
+```
+
+```javascript
+// ✅ COM centralização
+class APIGateway {
+  async handleRequest(request) {
+    // Logging centralizado
+    logger.info({
+      method: request.method,
+      path: request.path,
+      user_id: request.user?.id,
+      timestamp: Date.now(),
+      request_id: uuid()
+    });
+    
+    const response = await this.routeRequest(request);
+    
+    logger.info({
+      request_id: request.id,
+      status: response.status,
+      duration_ms: Date.now() - request.startTime
+    });
+    
+    return response;
+  }
+}
+
+// Serviços não precisam fazer logging de requests!
+```
+
+#### 3. **Rate Limiting**
+```javascript
+// ❌ SEM centralização
+class VehicleService {
+  getVehicles(request) {
+    // Cada serviço implementa seu próprio rate limiting
+    const count = await redis.incr(`ratelimit:${request.user.id}`);
+    if (count > 100) throw new Error('Too many requests');
+    
+    // ... lógica
+  }
+}
+
+// Problema: Duplicado em todos os serviços
+```
+
+```javascript
+// ✅ COM centralização
+class APIGateway {
+  async handleRequest(request) {
+    // Rate limiting centralizado
+    await rateLimiter.check(request.user.id, {
+      limit: 100,
+      window: '1m'
+    });
+    
+    return this.routeRequest(request);
+  }
+}
+```
+
+#### 4. **CORS (Cross-Origin Resource Sharing)**
+```javascript
+// ❌ SEM centralização
+// Cada serviço configura CORS
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  next();
+});
+
+// Problema: Configuração duplicada, pode ser inconsistente
+```
+
+```javascript
+// ✅ COM centralização
+// API Gateway configura CORS uma vez
+class APIGateway {
+  constructor() {
+    this.app.use(cors({
+      origin: ['https://kavak.com'],
+      credentials: true
+    }));
+  }
+}
+```
+
+---
+
+## 📋 Lista Completa de Cross-Cutting Concerns
+
+### Segurança
+- ✅ Autenticação (quem é você?)
+- ✅ Autorização (o que você pode fazer?)
+- ✅ Criptografia (SSL/TLS)
+- ✅ Validação de input
+- ✅ Proteção contra CSRF/XSS
+
+### Observabilidade
+- ✅ Logging (registros)
+- ✅ Métricas (performance)
+- ✅ Tracing (rastreamento distribuído)
+- ✅ Alertas
+
+### Performance
+- ✅ Caching
+- ✅ Compressão (gzip)
+- ✅ Rate limiting
+- ✅ Throttling
+
+### Resiliência
+- ✅ Retry logic (tentar novamente)
+- ✅ Circuit breaker
+- ✅ Timeout handling
+- ✅ Error handling
+
+### Compliance
+- ✅ Auditoria
+- ✅ GDPR/LGPD (privacidade)
+- ✅ Data retention policies
+
+---
+
+## 🏗️ Onde Centralizar?
+
+### 1. **API Gateway** (Mais comum)
+```
+Internet → API Gateway → Services
+           ↑
+           Aqui ficam os cross-cutting concerns:
+           - Autenticação
+           - Rate limiting
+           - Logging
+           - CORS
+           - SSL termination
+```
+
+### 2. **Middleware** (Frameworks web)
+```javascript
+// Express.js
+app.use(authMiddleware);      // Autenticação
+app.use(loggingMiddleware);   // Logging
+app.use(rateLimitMiddleware); // Rate limiting
+
+app.get('/vehicles', vehicleController.getAll);
+```
+
+### 3. **Service Mesh** (Microservices avançados)
+```
+Istio/Linkerd:
+- Cada serviço tem um "sidecar proxy"
+- Proxy intercepta todas as chamadas
+- Aplica políticas de segurança, retry, etc.
+```
+
+### 4. **Aspect-Oriented Programming (AOP)**
+```java
+// Java com Spring AOP
+@Aspect
+public class LoggingAspect {
+  @Before("execution(* com.kavak.services.*.*(..))")
+  public void logBefore(JoinPoint joinPoint) {
+    logger.info("Calling: " + joinPoint.getSignature().getName());
+  }
+}
+
+// Logging é aplicado automaticamente a todos os métodos!
+```
+
+---
+
+## 🎯 Benefícios de Centralizar
+
+### 1. **DRY (Don't Repeat Yourself)**
+- Código escrito uma vez
+- Menos bugs (um lugar para consertar)
+
+### 2. **Consistência**
+- Mesmo comportamento em todos os serviços
+- Mesmos logs, mesmas regras
+
+### 3. **Manutenibilidade**
+- Atualizar em um lugar
+- Fácil de testar
+
+### 4. **Separação de Responsabilidades**
+- Serviços focam em lógica de negócio
+- Gateway/Middleware cuida de infraestrutura
+
+---
+
+## 💡 Exemplo Prático: Kavak
+
+### Sem API Gateway (Ruim)
+```
+┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+│   Vehicle    │  │ Reservation  │  │   Payment    │
+│   Service    │  │   Service    │  │   Service    │
+├──────────────┤  ├──────────────┤  ├──────────────┤
+│ Auth ✓       │  │ Auth ✓       │  │ Auth ✓       │
+│ Logging ✓    │  │ Logging ✓    │  │ Logging ✓    │
+│ Rate Limit ✓ │  │ Rate Limit ✓ │  │ Rate Limit ✓ │
+│ CORS ✓       │  │ CORS ✓       │  │ CORS ✓       │
+├──────────────┤  ├──────────────┤  ├──────────────┤
+│ Business     │  │ Business     │  │ Business     │
+│ Logic        │  │ Logic        │  │ Logic        │
+└──────────────┘  └──────────────┘  └──────────────┘
+```
+**Problema**: Código duplicado 3x!
+
+### Com API Gateway (Bom)
+```
+┌────────────────────────────────────────┐
+│          API Gateway                   │
+├────────────────────────────────────────┤
+│ Auth ✓                                 │
+│ Logging ✓                              │
+│ Rate Limit ✓                           │
+│ CORS ✓                                 │
+└────────────────┬───────────────────────┘
+                 │
+    ┌────────────┼────────────┐
+    │            │            │
+┌───▼────┐  ┌───▼────┐  ┌───▼────┐
+│Vehicle │  │Reserv. │  │Payment │
+├────────┤  ├────────┤  ├────────┤
+│Business│  │Business│  │Business│
+│Logic   │  │Logic   │  │Logic   │
+└────────┘  └────────┘  └────────┘
+```
+**Benefício**: Código centralizado, serviços focam em negócio!
+
+---
+
+## 🎓 Para a Entrevista
+
+Quando mencionar "cross-cutting concerns", explique:
+
+> "Cross-cutting concerns são funcionalidades que atravessam múltiplos serviços, como autenticação, logging e rate limiting. 
+> 
+> Ao invés de duplicar esse código em cada serviço, centralizo no API Gateway. Isso garante consistência, facilita manutenção e permite que os serviços foquem apenas em lógica de negócio.
+> 
+> Por exemplo, se precisar mudar o algoritmo de rate limiting, atualizo apenas o gateway, não 20 serviços."
+
+---
+
+## 📚 Resumo Visual
+
+```
+Cross-Cutting Concerns = Funcionalidades que "cortam através" de vários módulos
+
+Exemplos:
+├─ Autenticação     → Todos os serviços precisam
+├─ Logging          → Todos os serviços precisam
+├─ Rate Limiting    → Todos os serviços precisam
+├─ Error Handling   → Todos os serviços precisam
+└─ Monitoring       → Todos os serviços precisam
+
+Solução: Centralizar no API Gateway ou Middleware
+
+Benefício: DRY, Consistência, Manutenibilidade
+```
+
+---
+
+## 🚀 Próximos Passos
+
+Agora que você entende cross-cutting concerns, perceba como eles aparecem em:
+- Design patterns (Decorator, Proxy)
+- Frameworks (Spring AOP, Express middleware)
+- Arquitetura (API Gateway, Service Mesh)
+
+É um conceito que você vai usar em **toda** arquitetura de software! 💪
+</textarea>
+        <div class="markdown-body" id="content"></div>
+    </div>
+
+    <!-- Scripts unificados e sincronos -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.8.0/dist/mermaid.min.js"></script>
+    
+    <script>
+        // Init Mermaid
+        mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+
+        // Configurar o parser do Markdown
+        const renderer = new marked.Renderer();
+        
+        const originalBlockquote = renderer.blockquote.bind(renderer);
+        renderer.blockquote = function(quote) {
+            if (quote.match(/\[!(IMPORTANT|NOTE|WARNING|TIP)\]/)) {
+                let type = quote.match(/\[!(IMPORTANT|NOTE|WARNING|TIP)\]/)[1];
+                let text = quote.replace(/<p>|<\/p>/g, '').replace(/\[!(IMPORTANT|NOTE|WARNING|TIP)\]/g, '').trim();
+                let color = type === 'IMPORTANT' ? '#8957e5' : type === 'WARNING' ? '#d29922' : type === 'TIP' ? '#238636' : '#2f81f7';
+                return `<blockquote style="border-left-color: ${color}; color: #8b949e;">
+                            <strong style="color: ${color}; display: block; margin-bottom: 0.5rem; text-transform: capitalize;">${type.toLowerCase()}</strong>
+                            ${text}
+                        </blockquote>`;
+            }
+            return originalBlockquote(quote);
+        };
+
+        renderer.code = function(code, language) {
+            if (language && language.toLowerCase() === 'mermaid') {
+                return '<div class="mermaid">' + code + '</div>';
+            }
+            return '<pre><code class="hljs language-' + (language || '') + '">' + 
+                   (hljs.getLanguage(language) ? hljs.highlight(code, { language: language }).value : hljs.highlightAuto(code).value) + 
+                   '</code></pre>';
+        };
+
+        marked.use({ renderer });
+        
+        // Puxamos todo conteúdo escapado blindado pela spec do HTML textarea
+        let markdownContent = document.getElementById('source').value;
+        markdownContent = markdownContent.replace(/<\\\/textarea>/g, "</textarea>");
+
+        // Joga no container final
+        document.getElementById('content').innerHTML = marked.parse(markdownContent);
+
+        // Dispara o plugin de gráficos em tudo que foi gerado
+        setTimeout(() => {
+            const nodes = document.querySelectorAll('.mermaid');
+            if(nodes.length > 0) {
+                mermaid.run({ nodes: nodes }).catch(console.error);
+            }
+        }, 50);
+    </script>
+</body>
+</html>

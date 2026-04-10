@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kavak Diagrams</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.0/github-markdown-dark.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css">
+    
+    <style>
+        :root { --bg-body: #0d1117; --bg-sidebar: #161b22; --border: #30363d; }
+        body { margin: 0; display: flex; height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: var(--bg-body); color: #c9d1d9; }
+        .sidebar { width: 280px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-header { padding: 1.5rem 1rem; border-bottom: 1px solid var(--border); font-weight: bold; font-size: 1.1rem; color: #fff;}
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: 0.5rem 0;}
+        .nav-item { display: block; padding: 0.7rem 1rem; color: #8b949e; text-decoration: none; border-left: 3px solid transparent; font-size: 0.95rem; }
+        .nav-item:hover { color: #c9d1d9; background: rgba(177, 186, 196, 0.12); }
+        .nav-item.active { color: #fff; font-weight: bold; border-left-color: #2f81f7; background: rgba(47, 129, 247, 0.1); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #484f58; border-radius: 4px; }
+        
+        .main { flex: 1; overflow-y: auto; padding: 2rem 3rem; }
+        .markdown-body { max-width: 900px; margin: 0 auto; background: transparent; }
+        .mermaid { background: var(--bg-sidebar); padding: 1rem; border-radius: 6px; border: 1px solid var(--border); overflow-x: auto; text-align: center; margin-bottom: 16px; min-height: 100px; }
+        
+        @media (max-width: 768px) { body { flex-direction: column; overflow: auto; } .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); height: 260px; } .main { padding: 1.5rem; } }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">System Design Interview</div>
+        <div class="sidebar-nav">
+            <a href="00_index.html" class="nav-item" title="Index">Index</a>
+            <a href="01_url_shortener.html" class="nav-item" title="Url Shortener">Url Shortener</a>
+            <a href="02_chat_system.html" class="nav-item" title="Chat System">Chat System</a>
+            <a href="03_news_feed.html" class="nav-item" title="News Feed">News Feed</a>
+            <a href="04_rate_limiter.html" class="nav-item" title="Rate Limiter">Rate Limiter</a>
+            <a href="05_notification_system.html" class="nav-item" title="Notification System">Notification System</a>
+            <a href="06_web_crawler.html" class="nav-item" title="Web Crawler">Web Crawler</a>
+            <a href="07_file_sharing_system.html" class="nav-item" title="File Sharing System">File Sharing System</a>
+            <a href="08_api_gateway.html" class="nav-item" title="Api Gateway">Api Gateway</a>
+            <a href="09_booking_system.html" class="nav-item" title="Booking System">Booking System</a>
+            <a href="10_recommendation_system.html" class="nav-item" title="Recommendation System">Recommendation System</a>
+            <a href="1hr_system_design_interview_guide.html" class="nav-item" title="1Hr System Design Interview Guide">1Hr System Design Interview Guide</a>
+            <a href="cross_cutting_concerns.html" class="nav-item" title="Cross Cutting Concerns">Cross Cutting Concerns</a>
+            <a href="event_driven_architecture_mercadopago.html" class="nav-item" title="Event Driven Architecture Mercadopago">Event Driven Architecture Mercadopago</a>
+            <a href="kavak_diagrams.html" class="nav-item active" title="Kavak Diagrams">Kavak Diagrams</a>
+            <a href="kavak_global_architecture.html" class="nav-item" title="Kavak Global Architecture">Kavak Global Architecture</a>
+            <a href="kavak_interview_prep_complete.html" class="nav-item" title="Kavak Interview Prep Complete">Kavak Interview Prep Complete</a>
+            <a href="kavak_scalability_improvements.html" class="nav-item" title="Kavak Scalability Improvements">Kavak Scalability Improvements</a>
+            <a href="kavak_use_cases.html" class="nav-item" title="Kavak Use Cases">Kavak Use Cases</a>
+            <a href="payment_processing_system_design.html" class="nav-item" title="Payment Processing System Design">Payment Processing System Design</a>
+            <a href="reservation_inventory_flow.html" class="nav-item" title="Reservation Inventory Flow">Reservation Inventory Flow</a>
+            <a href="world_cup_final_seat_sale.html" class="nav-item" title="World Cup Final Seat Sale">World Cup Final Seat Sale</a>
+        </div>
+    </div>
+    
+    <div class="main" id="scroll-area">
+        <textarea id="source" style="display:none;"># Diagramas - Sistema Kavak com Melhorias de Escalabilidade
+
+## 🔄 Diagrama de Sequência - Fluxo de Reserva de Veículo
+
+Este diagrama mostra o fluxo completo desde a entrada da requisição do usuário até o processamento assíncrono com arquitetura event-driven.
+
+```mermaid
+sequenceDiagram
+    actor User as 👤 Usuário
+    participant Mobile as 📱 Mobile App
+    participant CDN as 🌐 CDN/CloudFlare
+    participant GW as 🚪 API Gateway
+    participant Auth as 🔐 Auth Service
+    participant Redis as 💾 Redis Cache
+    participant ResSvc as 🎫 Reservation Service
+    participant ResDB as 🗄️ Reservation DB
+    participant Kafka as 📨 Kafka Event Bus
+    participant InvSvc as 📦 Inventory Service
+    participant InvDB as 🗄️ Inventory DB
+    participant SearchSvc as 🔍 Search Service
+    participant ES as 🔎 Elasticsearch
+    participant NotifSvc as 🔔 Notification Service
+    participant Analytics as 📊 Analytics Service
+    
+    Note over User,Analytics: FASE 1: AUTENTICAÇÃO E CACHE
+    User->>Mobile: Clica em "Reservar Veículo"
+    Mobile->>CDN: GET /api/vehicles/abc-123
+    
+    alt Cache Hit no CDN
+        CDN-->>Mobile: 200 OK (dados em cache)
+    else Cache Miss no CDN
+        CDN->>GW: Forward Request
+        GW->>Auth: Valida JWT Token
+        Auth-->>GW: Token válido ✅
+        
+        GW->>Redis: GET vehicle:abc-123
+        alt Cache Hit no Redis
+            Redis-->>GW: Dados do veículo
+            GW-->>CDN: 200 OK
+            CDN-->>Mobile: 200 OK
+        else Cache Miss no Redis
+            GW->>InvSvc: GET /vehicles/abc-123
+            InvSvc->>InvDB: SELECT * FROM vehicles WHERE id='abc-123'
+            InvDB-->>InvSvc: Vehicle data
+            InvSvc->>Redis: SET vehicle:abc-123 (TTL: 15min)
+            InvSvc-->>GW: 200 OK
+            GW-->>CDN: 200 OK (Cache-Control: 5min)
+            CDN-->>Mobile: 200 OK
+        end
+    end
+    
+    Note over User,Analytics: FASE 2: RESERVA DO VEÍCULO (COMMAND)
+    User->>Mobile: Confirma reserva
+    Mobile->>GW: POST /api/reservations
+    GW->>Auth: Valida JWT Token
+    Auth-->>GW: Token válido ✅
+    
+    GW->>ResSvc: POST /reservations<br/>{vehicleId, userId}
+    
+    Note over ResSvc: Validações de negócio
+    ResSvc->>Redis: GET vehicle:abc-123
+    Redis-->>ResSvc: Status: AVAILABLE ✅
+    
+    ResSvc->>ResDB: BEGIN TRANSACTION
+    ResSvc->>ResDB: INSERT INTO reservations<br/>(vehicle_id, user_id, expires_at)
+    ResDB-->>ResSvc: Reservation created
+    ResSvc->>ResDB: COMMIT
+    
+    Note over ResSvc,Kafka: FASE 3: PUBLICAÇÃO DE EVENTO
+    ResSvc->>Kafka: PUBLISH 'vehicle.reserved'<br/>{vehicleId, userId, expiresAt}
+    Kafka-->>ResSvc: ACK (evento persistido)
+    
+    ResSvc->>Redis: DEL vehicle:abc-123<br/>(invalida cache)
+    ResSvc-->>GW: 201 Created<br/>{reservationId, expiresAt}
+    GW-->>Mobile: 201 Created
+    Mobile-->>User: ✅ "Veículo reservado!"
+    
+    Note over User,Analytics: FASE 4: PROCESSAMENTO ASSÍNCRONO (EVENT-DRIVEN)
+    
+    par Processamento Paralelo de Eventos
+        Note over Kafka,InvSvc: Consumer 1: Inventory Service
+        Kafka->>InvSvc: CONSUME 'vehicle.reserved'
+        InvSvc->>InvDB: UPDATE vehicles<br/>SET status='RESERVED'<br/>WHERE id='abc-123'
+        InvDB-->>InvSvc: Updated ✅
+        InvSvc->>Redis: DEL vehicle:abc-123
+        InvSvc->>Kafka: PUBLISH 'inventory.updated'
+        
+    and
+        Note over Kafka,SearchSvc: Consumer 2: Search Service
+        Kafka->>SearchSvc: CONSUME 'vehicle.reserved'
+        SearchSvc->>ES: UPDATE vehicles/_doc/abc-123<br/>{status: 'RESERVED'}
+        ES-->>SearchSvc: Updated ✅
+        
+    and
+        Note over Kafka,NotifSvc: Consumer 3: Notification Service
+        Kafka->>NotifSvc: CONSUME 'vehicle.reserved'
+        NotifSvc->>NotifSvc: Renderiza template email
+        NotifSvc->>NotifSvc: Envia Email/SMS/Push
+        Note over NotifSvc: ✉️ "Seu veículo foi reservado!"
+        
+    and
+        Note over Kafka,Analytics: Consumer 4: Analytics Service
+        Kafka->>Analytics: CONSUME 'vehicle.reserved'
+        Analytics->>Analytics: Registra métrica:<br/>- reservation_created<br/>- vehicle_id<br/>- timestamp
+        Note over Analytics: 📊 Dashboard atualizado
+    end
+    
+    Note over User,Analytics: FASE 5: CONFIRMAÇÃO FINAL
+    Mobile->>GW: GET /api/reservations/{id}
+    GW->>ResSvc: GET /reservations/{id}
+    ResSvc->>ResDB: SELECT * FROM reservations
+    ResDB-->>ResSvc: Reservation data
+    ResSvc-->>GW: 200 OK
+    GW-->>Mobile: 200 OK
+    Mobile-->>User: 📄 Detalhes da reserva
+```
+
+---
+
+## 🏗️ Diagrama de Design do Sistema - Arquitetura Completa
+
+Este diagrama mostra a arquitetura completa do sistema Kavak com todas as melhorias de escalabilidade propostas.
+
+```mermaid
+graph TB
+    subgraph "CAMADA DE CLIENTE"
+        USER[("👤 Usuário")]
+        MOBILE["📱 Mobile App<br/>(iOS/Android)"]
+        WEB["💻 Web App<br/>(React)"]
+    end
+    
+    subgraph "CAMADA DE EDGE"
+        DNS["🌐 Global DNS<br/>Route53<br/>GeoDNS Routing"]
+        CDN["☁️ CDN Global<br/>CloudFlare<br/>Cache: 24h<br/>Hit Rate: 95%"]
+    end
+    
+    subgraph "CAMADA DE GATEWAY"
+        APIGW["🚪 API Gateway<br/>Kong/AWS API GW<br/>• Rate Limiting<br/>• Auth<br/>• Routing"]
+        GRAPHQL["🔷 GraphQL Gateway<br/>Apollo Federation<br/>• Query Planning<br/>• Schema Stitching"]
+    end
+    
+    subgraph "CAMADA DE AUTENTICAÇÃO"
+        AUTH["🔐 Auth Service<br/>• JWT Tokens<br/>• OAuth2<br/>• Session Mgmt"]
+        AUTHDB[("🗄️ Auth DB<br/>PostgreSQL")]
+    end
+    
+    subgraph "CAMADA DE SERVIÇOS - WRITE SIDE"
+        INV_CMD["📝 Inventory<br/>Command Handler"]
+        RES_CMD["📝 Reservation<br/>Command Handler"]
+        PAY_CMD["📝 Payment<br/>Command Handler"]
+        INSP_CMD["📝 Inspection<br/>Command Handler"]
+    end
+    
+    subgraph "CAMADA DE SERVIÇOS - READ SIDE"
+        INV_QUERY["📖 Inventory<br/>Query Handler"]
+        RES_QUERY["📖 Reservation<br/>Query Handler"]
+        SEARCH_QUERY["🔍 Search<br/>Query Handler"]
+    end
+    
+    subgraph "EVENT BUS - KAFKA"
+        KAFKA["📨 Apache Kafka<br/>Event Streaming Platform"]
+        TOPICS["📋 Topics:<br/>• vehicle.created<br/>• vehicle.reserved<br/>• vehicle.sold<br/>• inspection.scheduled<br/>• payment.completed"]
+    end
+    
+    subgraph "CAMADA DE DADOS - WRITE"
+        INVDB[("🗄️ Inventory DB<br/>PostgreSQL<br/>Master")]
+        RESDB[("🗄️ Reservation DB<br/>PostgreSQL<br/>Master")]
+        PAYDB[("🗄️ Payment DB<br/>PostgreSQL<br/>Master")]
+        INSPDB[("🗄️ Inspection DB<br/>PostgreSQL<br/>Master")]
+    end
+    
+    subgraph "CAMADA DE DADOS - READ"
+        ES[("🔎 Elasticsearch<br/>Search Index<br/>Denormalized<br/>Read Model")]
+        REDIS[("💾 Redis Cluster<br/>Distributed Cache<br/>TTL: 5-15min<br/>Hit Rate: 80%")]
+        INFLUX[("📊 InfluxDB<br/>Time-Series DB<br/>Analytics Data")]
+    end
+    
+    subgraph "CAMADA DE WORKERS ASSÍNCRONOS"
+        NOTIF["🔔 Notification<br/>Service<br/>Email/SMS/Push"]
+        ANALYTICS["📊 Analytics<br/>Service<br/>Metrics/Events"]
+        REPORT["📄 Report<br/>Generator<br/>PDF/Excel"]
+        IMAGE["🖼️ Image<br/>Processor<br/>Resize/Optimize"]
+    end
+    
+    subgraph "MESSAGE QUEUE SYSTEM"
+        QUEUE["📬 RabbitMQ/SQS<br/>Task Queue"]
+        DLQ["⚠️ Dead Letter<br/>Queue<br/>Failed Tasks"]
+    end
+    
+    subgraph "SERVICE MESH - ISTIO"
+        MESH["🕸️ Service Mesh<br/>Control Plane<br/>• Circuit Breaker<br/>• mTLS<br/>• Load Balancing<br/>• Retry Policies"]
+        PROXY1["🔷 Envoy<br/>Sidecar"]
+        PROXY2["🔷 Envoy<br/>Sidecar"]
+        PROXY3["🔷 Envoy<br/>Sidecar"]
+    end
+    
+    subgraph "OBSERVABILIDADE"
+        JAEGER["🔍 Jaeger<br/>Distributed<br/>Tracing"]
+        PROM["📈 Prometheus<br/>Metrics<br/>Collection"]
+        GRAFANA["📊 Grafana<br/>Dashboards<br/>Visualization"]
+        ALERT["🚨 Alerting<br/>PagerDuty<br/>Slack"]
+    end
+    
+    subgraph "STORAGE"
+        S3["☁️ S3/Cloud Storage<br/>• Vehicle Images<br/>• Documents<br/>• Backups"]
+    end
+    
+    %% Fluxo de Requisição
+    USER --> MOBILE
+    USER --> WEB
+    MOBILE --> DNS
+    WEB --> DNS
+    DNS --> CDN
+    CDN --> APIGW
+    CDN --> GRAPHQL
+    
+    %% Gateway Layer
+    APIGW --> AUTH
+    GRAPHQL --> AUTH
+    AUTH --> AUTHDB
+    
+    %% Command Flow (Write)
+    APIGW --> INV_CMD
+    APIGW --> RES_CMD
+    APIGW --> PAY_CMD
+    APIGW --> INSP_CMD
+    
+    GRAPHQL --> INV_CMD
+    GRAPHQL --> RES_CMD
+    
+    %% Query Flow (Read)
+    APIGW --> INV_QUERY
+    APIGW --> RES_QUERY
+    APIGW --> SEARCH_QUERY
+    
+    GRAPHQL --> INV_QUERY
+    GRAPHQL --> RES_QUERY
+    GRAPHQL --> SEARCH_QUERY
+    
+    %% Write Side to Database
+    INV_CMD --> INVDB
+    RES_CMD --> RESDB
+    PAY_CMD --> PAYDB
+    INSP_CMD --> INSPDB
+    
+    %% Write Side to Event Bus
+    INV_CMD -.publish events.-> KAFKA
+    RES_CMD -.publish events.-> KAFKA
+    PAY_CMD -.publish events.-> KAFKA
+    INSP_CMD -.publish events.-> KAFKA
+    
+    KAFKA --> TOPICS
+    
+    %% Event Bus to Read Side
+    TOPICS -.consume.-> ES
+    TOPICS -.consume.-> REDIS
+    TOPICS -.consume.-> INFLUX
+    
+    %% Read Side Queries
+    INV_QUERY --> REDIS
+    RES_QUERY --> REDIS
+    SEARCH_QUERY --> ES
+    REDIS -.cache miss.-> ES
+    
+    %% Event Bus to Workers
+    TOPICS -.consume.-> NOTIF
+    TOPICS -.consume.-> ANALYTICS
+    TOPICS -.consume.-> REPORT
+    TOPICS -.consume.-> IMAGE
+    
+    %% Workers to Queue
+    NOTIF --> QUEUE
+    REPORT --> QUEUE
+    IMAGE --> QUEUE
+    QUEUE -.failures.-> DLQ
+    
+    %% Analytics Flow
+    ANALYTICS --> INFLUX
+    
+    %% Storage
+    IMAGE --> S3
+    REPORT --> S3
+    
+    %% Service Mesh
+    MESH -.configure.-> PROXY1
+    MESH -.configure.-> PROXY2
+    MESH -.configure.-> PROXY3
+    
+    INV_CMD <--> PROXY1
+    RES_CMD <--> PROXY2
+    PAY_CMD <--> PROXY3
+    
+    PROXY1 <-.mTLS.-> PROXY2
+    PROXY2 <-.mTLS.-> PROXY3
+    
+    %% Observability
+    PROXY1 -.traces.-> JAEGER
+    PROXY2 -.traces.-> JAEGER
+    PROXY3 -.traces.-> JAEGER
+    
+    PROXY1 -.metrics.-> PROM
+    PROXY2 -.metrics.-> PROM
+    PROXY3 -.metrics.-> PROM
+    
+    PROM --> GRAFANA
+    GRAFANA --> ALERT
+    
+    %% Styling
+    classDef client fill:#e9ecef,stroke:#495057,stroke-width:2px
+    classDef edge fill:#845ef7,stroke:#5f3dc4,stroke-width:3px,color:#fff
+    classDef gateway fill:#ffd93d,stroke:#f4a261,stroke-width:3px
+    classDef auth fill:#ff6b6b,stroke:#c92a2a,stroke-width:2px
+    classDef writeService fill:#ff8787,stroke:#fa5252,stroke-width:2px
+    classDef readService fill:#51cf66,stroke:#2f9e44,stroke-width:2px
+    classDef eventBus fill:#a8dadc,stroke:#457b9d,stroke-width:4px
+    classDef writeDB fill:#fa5252,stroke:#c92a2a,stroke-width:3px,color:#fff
+    classDef readDB fill:#94d82d,stroke:#5c940d,stroke-width:3px
+    classDef worker fill:#4ecdc4,stroke:#0a9396,stroke-width:2px
+    classDef queue fill:#ffd93d,stroke:#f4a261,stroke-width:2px
+    classDef mesh fill:#845ef7,stroke:#5f3dc4,stroke-width:2px
+    classDef observability fill:#339af0,stroke:#1864ab,stroke-width:2px
+    classDef storage fill:#a8dadc,stroke:#457b9d,stroke-width:2px
+    
+    class USER,MOBILE,WEB client
+    class DNS,CDN edge
+    class APIGW,GRAPHQL gateway
+    class AUTH auth
+    class INV_CMD,RES_CMD,PAY_CMD,INSP_CMD writeService
+    class INV_QUERY,RES_QUERY,SEARCH_QUERY readService
+    class KAFKA,TOPICS eventBus
+    class INVDB,RESDB,PAYDB,INSPDB,AUTHDB writeDB
+    class ES,REDIS,INFLUX readDB
+    class NOTIF,ANALYTICS,REPORT,IMAGE worker
+    class QUEUE,DLQ queue
+    class MESH,PROXY1,PROXY2,PROXY3 mesh
+    class JAEGER,PROM,GRAFANA,ALERT observability
+    class S3 storage
+```
+
+---
+
+## 📋 Legenda dos Componentes
+
+### Camadas da Arquitetura
+
+| Camada | Componentes | Responsabilidade |
+|--------|-------------|------------------|
+| **Cliente** | Mobile App, Web App | Interface do usuário |
+| **Edge** | DNS, CDN | Roteamento global e cache de conteúdo estático |
+| **Gateway** | API Gateway, GraphQL Gateway | Roteamento, autenticação, rate limiting |
+| **Autenticação** | Auth Service | Gerenciamento de sessões e tokens |
+| **Write Side** | Command Handlers | Processamento de comandos (CREATE, UPDATE, DELETE) |
+| **Read Side** | Query Handlers | Processamento de queries (GET, SEARCH) |
+| **Event Bus** | Kafka | Streaming de eventos entre serviços |
+| **Write Database** | PostgreSQL (por serviço) | Fonte da verdade, dados normalizados |
+| **Read Database** | Elasticsearch, Redis, InfluxDB | Modelos otimizados para leitura |
+| **Workers** | Notification, Analytics, etc. | Processamento assíncrono |
+| **Queue** | RabbitMQ/SQS | Fila de tarefas assíncronas |
+| **Service Mesh** | Istio/Envoy | Resiliência, segurança, observabilidade |
+| **Observabilidade** | Jaeger, Prometheus, Grafana | Monitoramento e debugging |
+
+### Padrões Implementados
+
+| Padrão | Onde é Usado | Benefício |
+|--------|--------------|-----------|
+| **CQRS** | Separação Write/Read Side | Escala independente de leitura e escrita |
+| **Event-Driven** | Kafka Event Bus | Desacoplamento total entre serviços |
+| **Database per Service** | Cada serviço tem seu DB | Isolamento e escala independente |
+| **API Gateway** | Kong/AWS API Gateway | Centralização de cross-cutting concerns |
+| **GraphQL Federation** | Apollo Gateway | Single request para múltiplos serviços |
+| **Service Mesh** | Istio | Circuit breaker, mTLS, retry automático |
+| **Cache Multi-Layer** | CDN → Redis → App | Performance e redução de latência |
+| **Dead Letter Queue** | RabbitMQ DLQ | Resiliência em processamento assíncrono |
+| **Saga Pattern** | Transações distribuídas | Consistência eventual |
+
+### Fluxos Principais
+
+#### 1️⃣ Fluxo de Leitura (Query)
+```
+User → CDN (cache) → API Gateway → Auth → Query Handler → Redis → Elasticsearch
+```
+
+#### 2️⃣ Fluxo de Escrita (Command)
+```
+User → API Gateway → Auth → Command Handler → Database → Kafka Event Bus → Consumers
+```
+
+#### 3️⃣ Fluxo de Evento
+```
+Command Handler → Kafka → [Inventory, Search, Notification, Analytics] (paralelo)
+```
+
+#### 4️⃣ Fluxo de Processamento Assíncrono
+```
+Service → Queue → Worker → DLQ (se falhar) → Alerting
+```
+
+---
+
+## 🎯 Características Chave da Arquitetura
+
+### ✅ Escalabilidade
+- **Horizontal**: Todos os serviços podem escalar independentemente
+- **Vertical**: Bancos de dados otimizados por tipo de carga
+- **Global**: Sharding geográfico para baixa latência
+
+### ✅ Resiliência
+- **Circuit Breaker**: Service Mesh previne cascading failures
+- **Retry Automático**: Com exponential backoff
+- **Failover**: Multi-região com failover automático
+- **DLQ**: Mensagens falhas não bloqueiam o sistema
+
+### ✅ Performance
+- **Cache Multi-Layer**: CDN (95% hit) → Redis (80% hit) → DB
+- **CQRS**: Read model otimizado separadamente
+- **Async Processing**: Operações pesadas em background
+
+### ✅ Observabilidade
+- **Distributed Tracing**: Jaeger rastreia requisições end-to-end
+- **Metrics**: Prometheus coleta métricas de todos os serviços
+- **Dashboards**: Grafana visualiza saúde do sistema
+- **Alerting**: PagerDuty/Slack para incidentes
+
+### ✅ Segurança
+- **mTLS**: Service Mesh garante comunicação criptografada
+- **Auth Centralizado**: JWT tokens validados no gateway
+- **Rate Limiting**: Proteção contra abuse
+- **Isolation**: Database per service previne vazamento de dados
+
+---
+
+## 📊 Métricas de Performance Esperadas
+
+| Métrica | Antes | Depois | Melhoria |
+|---------|-------|--------|----------|
+| **Latência p99** | 500ms | 50ms | 🚀 10x |
+| **Throughput** | 1k req/s | 100k req/s | 🚀 100x |
+| **Disponibilidade** | 99.5% | 99.99% | ✅ 4 noves |
+| **Cache Hit Rate** | 60% | 95% | 🚀 1.5x |
+| **Recovery Time** | Horas | Minutos | 🚀 60x |
+| **Deploy Frequency** | Semanal | Diário | 🚀 7x |
+
+</textarea>
+        <div class="markdown-body" id="content"></div>
+    </div>
+
+    <!-- Scripts unificados e sincronos -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.8.0/dist/mermaid.min.js"></script>
+    
+    <script>
+        // Init Mermaid
+        mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+
+        // Configurar o parser do Markdown
+        const renderer = new marked.Renderer();
+        
+        const originalBlockquote = renderer.blockquote.bind(renderer);
+        renderer.blockquote = function(quote) {
+            if (quote.match(/\[!(IMPORTANT|NOTE|WARNING|TIP)\]/)) {
+                let type = quote.match(/\[!(IMPORTANT|NOTE|WARNING|TIP)\]/)[1];
+                let text = quote.replace(/<p>|<\/p>/g, '').replace(/\[!(IMPORTANT|NOTE|WARNING|TIP)\]/g, '').trim();
+                let color = type === 'IMPORTANT' ? '#8957e5' : type === 'WARNING' ? '#d29922' : type === 'TIP' ? '#238636' : '#2f81f7';
+                return `<blockquote style="border-left-color: ${color}; color: #8b949e;">
+                            <strong style="color: ${color}; display: block; margin-bottom: 0.5rem; text-transform: capitalize;">${type.toLowerCase()}</strong>
+                            ${text}
+                        </blockquote>`;
+            }
+            return originalBlockquote(quote);
+        };
+
+        renderer.code = function(code, language) {
+            if (language && language.toLowerCase() === 'mermaid') {
+                return '<div class="mermaid">' + code + '</div>';
+            }
+            return '<pre><code class="hljs language-' + (language || '') + '">' + 
+                   (hljs.getLanguage(language) ? hljs.highlight(code, { language: language }).value : hljs.highlightAuto(code).value) + 
+                   '</code></pre>';
+        };
+
+        marked.use({ renderer });
+        
+        // Puxamos todo conteúdo escapado blindado pela spec do HTML textarea
+        let markdownContent = document.getElementById('source').value;
+        markdownContent = markdownContent.replace(/<\\\/textarea>/g, "</textarea>");
+
+        // Joga no container final
+        document.getElementById('content').innerHTML = marked.parse(markdownContent);
+
+        // Dispara o plugin de gráficos em tudo que foi gerado
+        setTimeout(() => {
+            const nodes = document.querySelectorAll('.mermaid');
+            if(nodes.length > 0) {
+                mermaid.run({ nodes: nodes }).catch(console.error);
+            }
+        }, 50);
+    </script>
+</body>
+</html>
