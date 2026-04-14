@@ -31,6 +31,16 @@ files.forEach(file => {
     if(!title || title === '') title = fileNameWithoutExt; // fallback
     title = title.charAt(0).toUpperCase() + title.slice(1);
     
+    // HTML-escape a string to prevent injection in attributes and content
+    function escapeHtml(str) {
+        return str
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     // Create sidebar links text (link to other .html files)
     let sidebarLinks = files.map(f => {
         const nameWithoutExt = path.parse(f).name;
@@ -40,15 +50,19 @@ files.forEach(file => {
         label = label.charAt(0).toUpperCase() + label.slice(1);
         
         const className = f === file ? 'nav-item active' : 'nav-item';
-        return `<a href="${nameWithoutExt}.html" class="${className}" title="${label}">${label}</a>`;
+        const safeLabel = escapeHtml(label);
+        const safeName = escapeHtml(nameWithoutExt);
+        return `<a href="${safeName}.html" class="${className}" title="${safeLabel}">${safeLabel}</a>`;
     }).join('\n            ');
 
-    // Remove codeblock ticks that could break our payload inside the innertext script (though usually innerText is fine if we escape ending scripts just in case)
-    let safeMarkdown = markdownContent.replace(/<\/script>/gi, '<\\/script>');
+    // Escape sequences that could break out of the textarea or inject scripts
+    let safeMarkdown = markdownContent
+        .replace(/<\/textarea>/gi, '&lt;/textarea&gt;')
+        .replace(/<\/script>/gi, '<\\/script>');
     
     // Inject variables into template
     let outputHtml = templateContent
-        .replace(/%%TITLE%%/g, title)
+        .replace(/%%TITLE%%/g, escapeHtml(title))
         .replace(/%%SIDEBAR_LINKS%%/g, sidebarLinks)
         .replace(/%%MARKDOWN_CONTENT%%/g, safeMarkdown);
 
