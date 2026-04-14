@@ -79,10 +79,10 @@
         
         // Puxamos todo conteúdo escapado blindado pela spec do HTML textarea
         let markdownContent = document.getElementById('source').value;
-        markdownContent = markdownContent.replace(/<\\\/textarea>/g, "</textarea>");
+        markdownContent = markdownContent.replace(/&lt;\/textarea&gt;/g, "</textarea>");
 
-        // Joga no container final
-        document.getElementById('content').innerHTML = marked.parse(markdownContent);
+        // Joga no container final (sanitize: true strips raw HTML to prevent XSS)
+        document.getElementById('content').innerHTML = marked.parse(markdownContent, { sanitize: true });
 
         // Dispara o plugin de gráficos em tudo que foi gerado
         setTimeout(() => {

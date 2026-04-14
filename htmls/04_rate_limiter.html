@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rate Limiter</title>
+    <title>Rate limiter</title>
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.0/github-markdown-dark.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css">
@@ -31,28 +31,28 @@
     <div class="sidebar">
         <div class="sidebar-header">System Design Interview</div>
         <div class="sidebar-nav">
-            <a href="00_index.html" class="nav-item" title="Index">Index</a>
-            <a href="01_url_shortener.html" class="nav-item" title="Url Shortener">Url Shortener</a>
-            <a href="02_chat_system.html" class="nav-item" title="Chat System">Chat System</a>
-            <a href="03_news_feed.html" class="nav-item" title="News Feed">News Feed</a>
-            <a href="04_rate_limiter.html" class="nav-item active" title="Rate Limiter">Rate Limiter</a>
-            <a href="05_notification_system.html" class="nav-item" title="Notification System">Notification System</a>
-            <a href="06_web_crawler.html" class="nav-item" title="Web Crawler">Web Crawler</a>
-            <a href="07_file_sharing_system.html" class="nav-item" title="File Sharing System">File Sharing System</a>
-            <a href="08_api_gateway.html" class="nav-item" title="Api Gateway">Api Gateway</a>
-            <a href="09_booking_system.html" class="nav-item" title="Booking System">Booking System</a>
-            <a href="10_recommendation_system.html" class="nav-item" title="Recommendation System">Recommendation System</a>
-            <a href="1hr_system_design_interview_guide.html" class="nav-item" title="1Hr System Design Interview Guide">1Hr System Design Interview Guide</a>
-            <a href="cross_cutting_concerns.html" class="nav-item" title="Cross Cutting Concerns">Cross Cutting Concerns</a>
-            <a href="event_driven_architecture_mercadopago.html" class="nav-item" title="Event Driven Architecture Mercadopago">Event Driven Architecture Mercadopago</a>
-            <a href="kavak_diagrams.html" class="nav-item" title="Kavak Diagrams">Kavak Diagrams</a>
-            <a href="kavak_global_architecture.html" class="nav-item" title="Kavak Global Architecture">Kavak Global Architecture</a>
-            <a href="kavak_interview_prep_complete.html" class="nav-item" title="Kavak Interview Prep Complete">Kavak Interview Prep Complete</a>
-            <a href="kavak_scalability_improvements.html" class="nav-item" title="Kavak Scalability Improvements">Kavak Scalability Improvements</a>
-            <a href="kavak_use_cases.html" class="nav-item" title="Kavak Use Cases">Kavak Use Cases</a>
-            <a href="payment_processing_system_design.html" class="nav-item" title="Payment Processing System Design">Payment Processing System Design</a>
-            <a href="reservation_inventory_flow.html" class="nav-item" title="Reservation Inventory Flow">Reservation Inventory Flow</a>
-            <a href="world_cup_final_seat_sale.html" class="nav-item" title="World Cup Final Seat Sale">World Cup Final Seat Sale</a>
+            <a href="00_index.html" class="nav-item" title="00 index">00 index</a>
+            <a href="01_url_shortener.html" class="nav-item" title="01 url shortener">01 url shortener</a>
+            <a href="02_chat_system.html" class="nav-item" title="02 chat system">02 chat system</a>
+            <a href="03_news_feed.html" class="nav-item" title="03 news feed">03 news feed</a>
+            <a href="04_rate_limiter.html" class="nav-item active" title="04 rate limiter">04 rate limiter</a>
+            <a href="05_notification_system.html" class="nav-item" title="05 notification system">05 notification system</a>
+            <a href="06_web_crawler.html" class="nav-item" title="06 web crawler">06 web crawler</a>
+            <a href="07_file_sharing_system.html" class="nav-item" title="07 file sharing system">07 file sharing system</a>
+            <a href="08_api_gateway.html" class="nav-item" title="08 api gateway">08 api gateway</a>
+            <a href="09_booking_system.html" class="nav-item" title="09 booking system">09 booking system</a>
+            <a href="10_recommendation_system.html" class="nav-item" title="10 recommendation system">10 recommendation system</a>
+            <a href="1hr_system_design_interview_guide.html" class="nav-item" title="1hr system design interview guide">1hr system design interview guide</a>
+            <a href="cross_cutting_concerns.html" class="nav-item" title="Cross cutting concerns">Cross cutting concerns</a>
+            <a href="event_driven_architecture_mercadopago.html" class="nav-item" title="Event driven architecture mercadopago">Event driven architecture mercadopago</a>
+            <a href="kavak_diagrams.html" class="nav-item" title="Kavak diagrams">Kavak diagrams</a>
+            <a href="kavak_global_architecture.html" class="nav-item" title="Kavak global architecture">Kavak global architecture</a>
+            <a href="kavak_interview_prep_complete.html" class="nav-item" title="Kavak interview prep complete">Kavak interview prep complete</a>
+            <a href="kavak_scalability_improvements.html" class="nav-item" title="Kavak scalability improvements">Kavak scalability improvements</a>
+            <a href="kavak_use_cases.html" class="nav-item" title="Kavak use cases">Kavak use cases</a>
+            <a href="payment_processing_system_design.html" class="nav-item" title="Payment processing system design">Payment processing system design</a>
+            <a href="reservation_inventory_flow.html" class="nav-item" title="Reservation inventory flow">Reservation inventory flow</a>
+            <a href="world_cup_final_seat_sale.html" class="nav-item" title="World cup final seat sale">World cup final seat sale</a>
         </div>
     </div>
     
@@ -1355,10 +1355,10 @@ Este design é pedido em entrevistas de:
         
         // Puxamos todo conteúdo escapado blindado pela spec do HTML textarea
         let markdownContent = document.getElementById('source').value;
-        markdownContent = markdownContent.replace(/<\\\/textarea>/g, "</textarea>");
+        markdownContent = markdownContent.replace(/&lt;\/textarea&gt;/g, "</textarea>");
 
-        // Joga no container final
-        document.getElementById('content').innerHTML = marked.parse(markdownContent);
+        // Joga no container final (sanitize: true strips raw HTML to prevent XSS)
+        document.getElementById('content').innerHTML = marked.parse(markdownContent, { sanitize: true });
 
         // Dispara o plugin de gráficos em tudo que foi gerado
         setTimeout(() => {

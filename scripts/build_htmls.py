@@ -1,5 +1,6 @@
 import os
 import glob
+import html as html_module
 
 base_dir = os.path.dirname(os.path.abspath(__file__))
 workspace_dir = os.path.dirname(base_dir)
@@ -29,7 +30,9 @@ def generate_sidebar(current_file):
         clean_name = name_no_ext.split('_', 1)[1] if '_' in name_no_ext and name_no_ext.split('_')[0].isdigit() else name_no_ext
         label = clean_name.replace('_', ' ').strip().title()
         active_class = ' active' if f == current_file else ''
-        links.append(f'<a href="{name_no_ext}.html" class="nav-item{active_class}" title="{label}">{label}</a>')
+        safe_label = html_module.escape(label)
+        safe_name = html_module.escape(name_no_ext)
+        links.append(f'<a href="{safe_name}.html" class="nav-item{active_class}" title="{safe_label}">{safe_label}</a>')
     return '\n            '.join(links)
 
 for md_path in md_files:
@@ -45,10 +48,11 @@ for md_path in md_files:
     with open(md_path, 'r', encoding='utf-8') as mf:
         content = mf.read()
         
-    safe_markdown = content.replace('</textarea>', '<\\/textarea>')
+    # Escape sequences that could break out of the textarea or inject scripts
+    safe_markdown = content.replace('</textarea>', '&lt;/textarea&gt;').replace('</script>', '<\\/script>')
     sidebar = generate_sidebar(filename)
     
-    output_html = template_content.replace('%%TITLE%%', title)
+    output_html = template_content.replace('%%TITLE%%', html_module.escape(title))
     output_html = output_html.replace('%%SIDEBAR_LINKS%%', sidebar)
     output_html = output_html.replace('%%MARKDOWN_CONTENT%%', safe_markdown)
     
